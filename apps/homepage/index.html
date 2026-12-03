@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ultra Remote — Điều khiển máy tính từ xa siêu tốc · Đa nền tảng</title>
+    <meta
+      name="description"
+      content="Ultra Remote là phần mềm điều khiển máy tính từ xa độ trễ thấp, hỗ trợ Windows, macOS, Linux, iOS, Android, Web Client, DeskHub, AI Agent MCP và tự host tại ultraremote.app."
+    />
+    <link rel="canonical" href="https://ultraremote.app/" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
+
+    <!-- Navigation -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Trang chủ Ultra Remote">
+          <img src="assets/logo.png" alt="Logo Ultra Remote" width="34" height="34" class="brand-mark" />
+          <span class="brand-name">Ultra Remote</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Điều hướng chính">
+          <a href="#tinh-nang">Tính năng</a>
+          <a href="#bang-tinh-nang">Bảng so sánh</a>
+          <a href="#tu-host">Tự host</a>
+          <a href="#tai-xuong">Tải xuống</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn-outline-dark" href="../web/index.html">Web Client</a>
+          <a class="btn btn-primary" href="#tai-xuong">Tải miễn phí</a>
+        </div>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-label="Mở menu điều hướng"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+
+      <div class="mobile-nav" id="mobile-nav" hidden>
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#bang-tinh-nang">Bảng so sánh</a>
+        <a href="#tu-host">Tự host</a>
+        <a href="#tai-xuong">Tải xuống</a>
+        <div class="mobile-nav-actions">
+          <a class="btn btn-outline-dark" href="../web/index.html">Mở Web Client</a>
+          <a class="btn btn-primary" href="#tai-xuong">Tải miễn phí</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- HERO: Precision Control-Room Canvas (Persuade + Working Quick-Connect + Intro Video) -->
+      <section id="top" class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="status-strip">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="mono">api.ultraremote.app:9099</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span>Tiếng Việt đầy đủ · 13 ngôn ngữ</span>
+            </div>
+
+            <h1>
+              Điều khiển mọi thiết bị từ xa.<br />
+              <span>Siêu tốc, tự chủ, không giới hạn.</span>
+            </h1>
+
+            <p class="hero-lead">
+              Ultra Remote kết nối trực tiếp P2P WebRTC độ trễ thấp với phần cứng AV1/H.265, hỗ trợ
+              tường đa màn hình DeskHub, trình duyệt Web Client, di động, AI Agent MCP và máy chủ
+              Docker riêng của bạn.
+            </p>
+
+            <!-- Working Conversion-in-Form: Quick Connect into Web Client -->
+            <form class="quick-connect" id="quick-connect-form" novalidate>
+              <label for="quick-device-id" class="sr-only">Nhập ID thiết bị 9 chữ số</label>
+              <div class="quick-connect-row">
+                <input
+                  id="quick-device-id"
+                  name="id"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="11"
+                  placeholder="Nhập mã thiết bị 9 chữ số (VD: 842 910 375)"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary btn-lg">Kết nối qua Web</button>
+              </div>
+              <p class="quick-connect-hint" id="quick-connect-hint">
+                Mở thẳng phiên điều khiển WebRTC trên trình duyệt — không cần cài đặt.
+              </p>
+            </form>
+
+            <!-- Real Engineering Telemetry Bar -->
+            <dl class="hero-metrics">
+              <div>
+                <dt>Giao thức truyền</dt>
+                <dd class="mono">P2P WebRTC · DTLS-SRTP</dd>
+              </div>
+              <div>
+                <dt>Tốc độ khung hình</dt>
+                <dd class="mono">Lên tới 144 FPS</dd>
+              </div>
+              <div>
+                <dt>Nền tảng</dt>
+                <dd class="mono">Win · Mac · Linux · Mobile · Web</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Embedded 1080p Intro Video Showcase -->
+          <div class="hero-media">
+            <div class="video-frame">
+              <div class="video-chrome">
+                <div class="chrome-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="mono chrome-title">ultra-remote-intro.mp4 · 1080p</span>
+                <button type="button" class="video-mute-btn" id="video-mute-btn" aria-pressed="true">
+                  Bật tiếng
+                </button>
+              </div>
+
+              <div class="video-stage">
+                <video
+                  id="intro-video"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  poster="assets/ultra-remote-poster.png"
+                >
+                  <source src="assets/ultra-remote-intro.mp4" type="video/mp4" />
+                  Trình duyệt của bạn không hỗ trợ phát video HTML5.
+                </video>
+              </div>
+
+              <div class="video-chapters" role="group" aria-label="Mốc nội dung video giới thiệu">
+                <button type="button" class="chapter-btn is-active" data-seek="0">
+                  <span class="mono">00:00</span> Tổng quan
+                </button>
+                <button type="button" class="chapter-btn" data-seek="3.6">
+                  <span class="mono">00:04</span> Kết nối P2P
+                </button>
+                <button type="button" class="chapter-btn" data-seek="7.7">
+                  <span class="mono">00:08</span> DeskHub
+                </button>
+                <button type="button" class="chapter-btn" data-seek="11.7">
+                  <span class="mono">00:12</span> MCP &amp; Self-Host
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE FEATURE ARCHITECTURE (Asymmetric Editorial Tabs, Zero AI-Slop Grid) -->
+      <section id="tinh-nang" class="section section-light">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow mono">01 / KIẾN TRÚC TÍNH NĂNG</p>
+            <h2>Mọi công cụ điều khiển từ xa trong một hệ sinh thái gọn nhẹ</h2>
+            <p class="section-lead">
+              Thiết kế bằng C++ và Slint UI cho hiệu năng gốc, kết hợp Web Client và máy chủ tự chủ
+              để bạn làm chủ hoàn toàn dữ liệu kết nối.
+            </p>
+          </div>
+
+          <div class="feature-tabs" role="tablist" aria-label="Nhóm tính năng Ultra Remote">
+            <button type="button" role="tab" class="tab-btn is-active" aria-selected="true" data-tab="desktop">
+              Desktop &amp; DeskHub
+            </button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="webmobile">
+              Web Client &amp; Di động
+            </button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="security">
+              Bảo mật &amp; Truyền tệp
+            </button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="aimcp">
+              CLI &amp; AI Agent MCP
+            </button>
+          </div>
+
+          <div class="feature-stage">
+            <!-- Panel 1: Desktop & DeskHub -->
+            <article class="tab-panel is-active" data-panel="desktop">
+              <div class="panel-editorial">
+                <h3>Hiệu năng phần cứng tối đa — theo dõi nhiều máy trên DeskHub</h3>
+                <p>
+                  Khai thác trực tiếp bộ mã hóa phần cứng Intel Quick Sync, NVIDIA NVENC, AMD AMF và
+                  Apple VideoToolbox để truyền hình ảnh sắc nét ở 60–144 FPS với mức chiếm CPU thấp.
+                </p>
+                <ul class="spec-list">
+                  <li><strong>DeskHub (Tường đa màn hình):</strong> Ghim và điều khiển song song nhiều máy tính trên một cửa sổ duy nhất.</li>
+                  <li><strong>Chuyển màn hình &amp; Độ phân giải từ xa:</strong> Chuyển nhanh giữa nhiều màn hình vật lý hoặc tạo màn hình ảo khi máy từ xa tắt màn hình.</li>
+                  <li><strong>Micro ảo hai chiều (macOS):</strong> Chuyển giọng nói từ máy điều khiển sang ứng dụng họp trực tuyến trên máy Mac từ xa.</li>
+                  <li><strong>Kết nối trực tiếp LAN IP:</strong> Điều khiển trong mạng nội bộ không cần đi qua internet.</li>
+                </ul>
+              </div>
+              <div class="panel-visual">
+                <div class="spec-sheet">
+                  <div class="spec-sheet-head">
+                    <span class="mono">PIPELINE VIDEO &amp; MẠNG</span>
+                    <span class="badge-ok">Hoạt động ổn định</span>
+                  </div>
+                  <div class="spec-rows">
+                    <div class="spec-row"><span>Bộ mã hóa video</span><strong class="mono">AV1 · H.265 · H.264</strong></div>
+                    <div class="spec-row"><span>Định tuyến kết nối</span><strong class="mono">P2P trực tiếp / Tự động TURN</strong></div>
+                    <div class="spec-row"><span>Độ trễ LAN / P2P</span><strong class="mono">8 – 22 ms</strong></div>
+                    <div class="spec-row"><span>Cơ chế bảo vệ</span><strong class="mono">DTLS-SRTP đầu-cuối</strong></div>
+                    <div class="spec-row"><span>Chế độ nền (Service)</span><strong class="mono">Điều khiển cả khi khóa màn hình</strong></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Panel 2: Web & Mobile -->
+            <article class="tab-panel" data-panel="webmobile" hidden>
+              <div class="panel-editorial">
+                <h3>Điều khiển tức thì từ trình duyệt và điện thoại</h3>
+                <p>
+                  Không cần cài phần mềm trên máy khách — mở trình duyệt tại
+                  <code>https://ultraremote.app/</code> là có thể kết nối ngay, hoặc dùng app gốc
+                  trên iOS, Android và HarmonyOS.
+                </p>
+                <ul class="spec-list">
+                  <li><strong>Web Client tiếng Việt hoàn chỉnh:</strong> Hỗ trợ chuột tương đối, chuột ảo, bàn phím ảo, chọn màn hình, chỉnh FPS/chất lượng ngay trên trình duyệt.</li>
+                  <li><strong>Ứng dụng di động gốc:</strong> Giao diện cảm ứng mượt trên iOS, Android và HarmonyOS kèm Picture-in-Picture &amp; quản lý thiết bị gần đây.</li>
+                  <li><strong>Lưu mã thiết bị an toàn:</strong> Mã hóa thông tin đăng nhập cục bộ, một chạm để kết nối lại.</li>
+                </ul>
+              </div>
+              <div class="panel-visual">
+                <div class="spec-sheet">
+                  <div class="spec-sheet-head">
+                    <span class="mono">ĐA THIẾT BỊ</span>
+                    <span class="badge-ok">6 nền tảng</span>
+                  </div>
+                  <div class="spec-rows">
+                    <div class="spec-row"><span>Trình duyệt Web</span><strong class="mono">Chrome · Safari · Edge · Firefox</strong></div>
+                    <div class="spec-row"><span>Android Package</span><strong class="mono">app.ultraremote.mobile</strong></div>
+                    <div class="spec-row"><span>iOS Bundle ID</span><strong class="mono">app.ultraremote.mobile</strong></div>
+                    <div class="spec-row"><span>HarmonyOS Bundle</span><strong class="mono">app.ultraremote.app</strong></div>
+                    <div class="spec-row"><span>Bản địa hóa</span><strong class="mono">13 ngôn ngữ (có Tiếng Việt)</strong></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Panel 3: Security & File Transfer -->
+            <article class="tab-panel" data-panel="security" hidden>
+              <div class="panel-editorial">
+                <h3>Màn hình riêng tư, khóa tự động và truyền tệp hai chiều</h3>
+                <p>
+                  Bảo vệ không gian làm việc khi điều khiển máy tính ở văn phòng và trao đổi tệp
+                  nhanh chóng không cần ứng dụng trung gian.
+                </p>
+                <ul class="spec-list">
+                  <li><strong>Màn hình riêng tư (Privacy Screen):</strong> Làm đen màn hình vật lý của máy bị điều khiển trong suốt phiên làm việc.</li>
+                  <li><strong>Tự khóa khi ngắt kết nối:</strong> Tự động khóa phiên đăng nhập máy từ xa ngay khi bạn thoát.</li>
+                  <li><strong>Chỉ thiết bị tin cậy:</strong> Chặn kết nối lạ dựa trên vân tay khóa công khai (public key fingerprint).</li>
+                  <li><strong>Truyền tệp &amp; Clipboard:</strong> Duyệt cây thư mục hai bên, truyền đa tệp song song và đồng bộ văn bản tức thì.</li>
+                </ul>
+              </div>
+              <div class="panel-visual">
+                <div class="spec-sheet">
+                  <div class="spec-sheet-head">
+                    <span class="mono">BẢO MẬT &amp; DỮ LIỆU</span>
+                    <span class="badge-ok">DTLS-SRTP</span>
+                  </div>
+                  <div class="spec-rows">
+                    <div class="spec-row"><span>Xác thực phiên</span><strong class="mono">Device ID 9 số + Mật khẩu 6 ký tự</strong></div>
+                    <div class="spec-row"><span>Truyền tệp Web</span><strong class="mono">Streaming trực tiếp qua DataChannel</strong></div>
+                    <div class="spec-row"><span>Đồng bộ Clipboard</span><strong class="mono">Tự động / Thủ công · Tự xóa khi thoát</strong></div>
+                    <div class="spec-row"><span>Chặn quảng cáo/Sponsor</span><strong class="mono">Đã gỡ bỏ hoàn toàn</strong></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Panel 4: CLI & AI MCP -->
+            <article class="tab-panel" data-panel="aimcp" hidden>
+              <div class="panel-editorial">
+                <h3>Terminal CLI &amp; AI Agent MCP — tự động hóa máy tính từ xa</h3>
+                <p>
+                  Kết nối máy tính từ xa ngay trong terminal hoặc cấp quyền cho trợ lý AI (Claude,
+                  Codex, Antigravity) quan sát màn hình và thao tác qua giao thức chuẩn MCP.
+                </p>
+                <ul class="spec-list">
+                  <li><strong>@ultraremote/cli:</strong> Kết nối nhanh bằng 1 dòng lệnh, kiểm tra môi trường bằng <code>doctor --json</code>.</li>
+                  <li><strong>@ultraremote/mcp:</strong> Tích hợp công cụ chụp màn hình, nhấp chuột, nhập phím và truyền tệp trực tiếp cho AI Agent.</li>
+                  <li><strong>Chế độ Linux Headless:</strong> Vận hành máy chủ không màn hình qua Xvfb/XFCE dễ dàng.</li>
+                </ul>
+              </div>
+              <div class="panel-visual">
+                <div class="code-box">
+                  <div class="code-box-head">
+                    <span class="mono">Terminal · CLI &amp; MCP</span>
+                    <button type="button" class="copy-btn" data-copy="npx @ultraremote/cli 842910375">Sao chép</button>
+                  </div>
+                  <pre class="mono"><code># Điều khiển nhanh từ dòng lệnh
+$ npx @ultraremote/cli 842910375
+
+# Kiểm tra chẩn đoán kết nối
+$ npx @ultraremote/cli doctor --json
+
+# Khởi chạy MCP Server cho AI Agent
+$ npx @ultraremote/mcp --server api.ultraremote.app</code></pre>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURE MATRIX TABLE (Bảng tiếng Việt chi tiết) -->
+      <section id="bang-tinh-nang" class="section section-tinted">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow mono">02 / BẢNG TÍNH NĂNG TIẾNG VIỆT</p>
+            <h2>Chi tiết hỗ trợ theo từng nền tảng</h2>
+            <p class="section-lead">
+              Toàn bộ tính năng đã tích hợp sẵn trong bộ mã nguồn Ultra Remote của bạn.
+            </p>
+          </div>
+
+          <div class="table-wrap" role="region" aria-label="Bảng so sánh tính năng theo nền tảng" tabindex="0">
+            <table class="feature-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tính năng</th>
+                  <th scope="col">Desktop (Win/Mac/Linux)</th>
+                  <th scope="col">Mobile (iOS/Android/Harmony)</th>
+                  <th scope="col">Web Client</th>
+                  <th scope="col">CLI / AI MCP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Kết nối P2P WebRTC + Tự động TURN</strong>
+                    <span class="cell-sub">Truyền trực tiếp độ trễ thấp, tự chuyển tiếp khi bị chặn NAT</span>
+                  </td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Mã hóa phần cứng AV1 / H.265 / H.264</strong>
+                    <span class="cell-sub">Hỗ trợ tối đa 144 FPS, NVENC / Quick Sync / VideoToolbox</span>
+                  </td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Giải mã HW</span></td>
+                  <td><span class="pill-yes">WebRTC HW</span></td>
+                  <td><span class="pill-muted">Chụp khung</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>DeskHub — Tường đa màn hình</strong>
+                    <span class="cell-sub">Quan sát và điều khiển nhiều máy từ xa cùng lúc</span>
+                  </td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-muted">Đa phiên</span></td>
+                  <td><span class="pill-muted">Đa tab</span></td>
+                  <td><span class="pill-yes">Đa phiên</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Truyền tệp &amp; Duyệt thư mục hai chiều</strong>
+                    <span class="cell-sub">Gửi/nhận nhiều tệp đồng thời, streaming trực tiếp</span>
+                  </td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-yes">Hỗ trợ</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Đồng bộ bảng nhớ tạm (Clipboard)</strong>
+                    <span class="cell-sub">Tự động đồng bộ văn bản/tệp và xóa sạch khi ngắt kết nối</span>
+                  </td>
+                  <td><span class="pill-yes">Văn bản &amp; tệp</span></td>
+                  <td><span class="pill-yes">Văn bản</span></td>
+                  <td><span class="pill-yes">Văn bản</span></td>
+                  <td><span class="pill-yes">Văn bản</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Màn hình riêng tư &amp; Khóa khi ngắt kết nối</strong>
+                    <span class="cell-sub">Privacy Screen, khóa máy tự động, chỉ nhận thiết bị tin cậy</span>
+                  </td>
+                  <td><span class="pill-yes">Đầy đủ</span></td>
+                  <td><span class="pill-muted">Điều khiển</span></td>
+                  <td><span class="pill-muted">Điều khiển</span></td>
+                  <td><span class="pill-muted">—</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Âm thanh &amp; Micro ảo hai chiều</strong>
+                    <span class="cell-sub">Nghe âm thanh máy từ xa + driver Micro ảo trên macOS</span>
+                  </td>
+                  <td><span class="pill-yes">Hai chiều</span></td>
+                  <td><span class="pill-yes">Thu âm thanh</span></td>
+                  <td><span class="pill-yes">Thu âm thanh</span></td>
+                  <td><span class="pill-muted">—</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Giao diện Tiếng Việt (13 ngôn ngữ)</strong>
+                    <span class="cell-sub">1.099 chuỗi bản địa hóa đồng bộ qua catalog.json</span>
+                  </td>
+                  <td><span class="pill-yes">Tiếng Việt</span></td>
+                  <td><span class="pill-yes">Tiếng Việt</span></td>
+                  <td><span class="pill-yes">Tiếng Việt</span></td>
+                  <td><span class="pill-yes">Hỗ trợ</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SELF-HOSTED INFRASTRUCTURE -->
+      <section id="tu-host" class="section section-light">
+        <div class="container selfhost-grid">
+          <div class="selfhost-copy">
+            <p class="eyebrow mono">03 / TỰ CHỦ HẠ TẦNG TẠI ULTRAREMOTE.APP</p>
+            <h2>Triển khai máy chủ Signaling &amp; TURN trong 3 phút</h2>
+            <p class="section-lead">
+              Toàn bộ máy chủ đã được đóng gói sẵn trong thư mục <code>server/</code> với Docker
+              Compose và script cấp chứng chỉ TLS tự động cho cả IP lẫn tên miền
+              <code>api.ultraremote.app</code>.
+            </p>
+            <ol class="step-list">
+              <li>
+                <span class="step-num mono">01</span>
+                <div>
+                  <strong>Cấu hình biến môi trường</strong>
+                  <p>Sao chép <code>server/.env.example</code> thành <code>.env</code> và điền IP máy chủ cùng khóa bí mật Coturn.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num mono">02</span>
+                <div>
+                  <strong>Tạo chứng chỉ TLS cho <code>ultraremote.app</code></strong>
+                  <p>Chạy script tạo chứng chỉ hỗ trợ SAN DNS/IP để tất cả Desktop, Mobile và Web Client kết nối bảo mật.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num mono">03</span>
+                <div>
+                  <strong>Khởi chạy Docker Compose</strong>
+                  <p>Bật đồng thời Signaling (TCP <code>9099</code>) và Coturn Relay (TCP/UDP <code>3478</code>).</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="code-box selfhost-code">
+            <div class="code-box-head">
+              <span class="mono">server/ · Docker Compose</span>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy="cd server && cp .env.example .env && ./docker/generate_certs.sh api.ultraremote.app /var/lib/crossdesk/certs && docker compose up -d"
+              >
+                Sao chép lệnh
+              </button>
+            </div>
+            <pre class="mono"><code># 1. Tạo cấu hình máy chủ
+cd server
+cp .env.example .env
+
+# 2. Tạo khóa bí mật TURN ngẫu nhiên
+openssl rand -hex 32
+
+# 3. Cấp chứng chỉ TLS cho tên miền api.ultraremote.app
+./docker/generate_certs.sh api.ultraremote.app /var/lib/crossdesk/certs
+
+# 4. Khởi chạy Signaling + Coturn
+docker compose up -d</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOWNLOADS -->
+      <section id="tai-xuong" class="section section-dark-cta">
+        <div class="container">
+          <div class="section-head section-head-dark">
+            <p class="eyebrow mono">04 / TẢI XUỐNG &amp; SỬ DỤNG NGAY</p>
+            <h2>Sẵn sàng cho mọi thiết bị của bạn</h2>
+            <p class="section-lead">
+              Tải bản cài đặt gốc hoặc kết nối ngay lập tức trên trình duyệt thông qua máy chủ
+              <code>https://ultraremote.app/</code>.
+            </p>
+          </div>
+
+          <div class="download-grid">
+            <div class="download-card">
+              <span class="mono dl-tag">macOS 14+</span>
+              <h3>macOS Desktop</h3>
+              <p>Hỗ trợ Apple Silicon (M1–M4) &amp; Intel, kèm driver Micro ảo.</p>
+              <a class="btn btn-outline-dark" href="https://ultraremote.app/downloads/">Tải bản macOS (.dmg / .pkg)</a>
+            </div>
+            <div class="download-card">
+              <span class="mono dl-tag">Windows 10/11</span>
+              <h3>Windows Desktop</h3>
+              <p>Hỗ trợ trình cài đặt NSIS, dịch vụ màn hình khóa &amp; bản Portable.</p>
+              <a class="btn btn-outline-dark" href="https://ultraremote.app/downloads/">Tải bản Windows (.exe)</a>
+            </div>
+            <div class="download-card">
+              <span class="mono dl-tag">Ubuntu / Debian</span>
+              <h3>Linux Desktop</h3>
+              <p>Hỗ trợ Wayland/X11, PipeWire và chế độ máy chủ không màn hình.</p>
+              <a class="btn btn-outline-dark" href="https://ultraremote.app/downloads/">Tải gói .deb (amd64/arm64)</a>
+            </div>
+            <div class="download-card download-card-primary">
+              <span class="mono dl-tag">Không cần cài đặt</span>
+              <h3>Web Client trực tuyến</h3>
+              <p>Mở trình duyệt trên máy tính hoặc điện thoại để kết nối ngay lập tức.</p>
+              <a class="btn btn-primary" href="../web/index.html">Mở Web Client ngay</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="assets/logo.png" alt="" width="28" height="28" class="brand-mark" />
+          <div>
+            <strong>Ultra Remote</strong>
+            <p>Phát triển trên nền mã nguồn mở CrossDesk · Giấy phép GNU GPL v3.0</p>
+          </div>
+        </div>
+        <div class="footer-links mono">
+          <a href="https://ultraremote.app/">ultraremote.app</a>
+          <a href="../web/index.html">Web Client</a>
+          <a href="../../README_VI.md">Tài liệu Tiếng Việt</a>
+          <a href="../../LICENSE">GPL-3.0</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

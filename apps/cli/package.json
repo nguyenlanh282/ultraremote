@@ -1,0 +1,19 @@
+{
+  "name": "@ultraremote/cli",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Ultra Remote desktop controller for the terminal",
+  "license": "GPL-3.0-only",
+  "author": "Ultra Remote (based on CrossDesk)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nguyenlanh282/ultraremote.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://github.com/nguyenlanh282/ultraremote#readme",
+  "bugs": { "url": "https://github.com/nguyenlanh282/ultraremote/issues" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "pack:npm": "node scripts/pack-npm.cjs"
+  }
+}
