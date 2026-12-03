@@ -6,7 +6,7 @@
     <title>Ultra Remote — Điều khiển máy tính từ xa siêu tốc · Đa nền tảng</title>
     <meta
       name="description"
-      content="Ultra Remote là phần mềm điều khiển máy tính từ xa độ trễ thấp, hỗ trợ Windows, macOS, Linux, iOS, Android, Web Client, DeskHub, AI Agent MCP và tự host tại ultraremote.app."
+      content="Ultra Remote là phần mềm điều khiển máy tính từ xa độ trễ thấp, hỗ trợ Windows, macOS, Linux, iOS, Android, Web Client, DeskHub và AI Agent MCP tại ultraremote.app."
     />
     <link rel="canonical" href="https://ultraremote.app/" />
     <link rel="icon" type="image/png" href="assets/logo.png" />
@@ -32,7 +32,6 @@
         <nav class="main-nav" aria-label="Điều hướng chính">
           <a href="#tinh-nang">Tính năng</a>
           <a href="#bang-tinh-nang">Bảng so sánh</a>
-          <a href="#tu-host">Tự host</a>
           <a href="#tai-xuong">Tải xuống</a>
         </nav>
 
@@ -56,7 +55,6 @@
       <div class="mobile-nav" id="mobile-nav" hidden>
         <a href="#tinh-nang">Tính năng</a>
         <a href="#bang-tinh-nang">Bảng so sánh</a>
-        <a href="#tu-host">Tự host</a>
         <a href="#tai-xuong">Tải xuống</a>
         <div class="mobile-nav-actions">
           <a class="btn btn-outline-dark" href="../web/index.html">Mở Web Client</a>
@@ -72,20 +70,19 @@
           <div class="hero-copy">
             <div class="status-strip">
               <span class="status-dot" aria-hidden="true"></span>
-              <span class="mono">api.ultraremote.app:9099</span>
+              <span class="mono">ultraremote.app</span>
               <span class="sep" aria-hidden="true">·</span>
-              <span>Tiếng Việt đầy đủ · 13 ngôn ngữ</span>
+              <span>Tiếng Việt &amp; English đầy đủ</span>
             </div>
 
             <h1>
               Điều khiển mọi thiết bị từ xa.<br />
-              <span>Siêu tốc, tự chủ, không giới hạn.</span>
+              <span>Siêu tốc, bảo mật, không giới hạn.</span>
             </h1>
 
             <p class="hero-lead">
               Ultra Remote kết nối trực tiếp P2P WebRTC độ trễ thấp với phần cứng AV1/H.265, hỗ trợ
-              tường đa màn hình DeskHub, trình duyệt Web Client, di động, AI Agent MCP và máy chủ
-              Docker riêng của bạn.
+              tường đa màn hình DeskHub, trình duyệt Web Client, di động và AI Agent MCP.
             </p>
 
             <!-- Working Conversion-in-Form: Quick Connect into Web Client -->
@@ -180,8 +177,8 @@
             <p class="eyebrow mono">01 / KIẾN TRÚC TÍNH NĂNG</p>
             <h2>Mọi công cụ điều khiển từ xa trong một hệ sinh thái gọn nhẹ</h2>
             <p class="section-lead">
-              Thiết kế bằng C++ và Slint UI cho hiệu năng gốc, kết hợp Web Client và máy chủ tự chủ
-              để bạn làm chủ hoàn toàn dữ liệu kết nối.
+              Thiết kế bằng C++ và Slint UI cho hiệu năng gốc, kết hợp Web Client mượt mà để bạn
+              kết nối và điều khiển thiết bị mọi lúc mọi nơi.
             </p>
           </div>
 
@@ -440,74 +437,11 @@ $ npx @ultraremote/mcp --server api.ultraremote.app</code></pre>
         </div>
       </section>
 
-      <!-- SELF-HOSTED INFRASTRUCTURE -->
-      <section id="tu-host" class="section section-light">
-        <div class="container selfhost-grid">
-          <div class="selfhost-copy">
-            <p class="eyebrow mono">03 / TỰ CHỦ HẠ TẦNG TẠI ULTRAREMOTE.APP</p>
-            <h2>Triển khai máy chủ Signaling &amp; TURN trong 3 phút</h2>
-            <p class="section-lead">
-              Toàn bộ máy chủ đã được đóng gói sẵn trong thư mục <code>server/</code> với Docker
-              Compose và script cấp chứng chỉ TLS tự động cho cả IP lẫn tên miền
-              <code>api.ultraremote.app</code>.
-            </p>
-            <ol class="step-list">
-              <li>
-                <span class="step-num mono">01</span>
-                <div>
-                  <strong>Cấu hình biến môi trường</strong>
-                  <p>Sao chép <code>server/.env.example</code> thành <code>.env</code> và điền IP máy chủ cùng khóa bí mật Coturn.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-num mono">02</span>
-                <div>
-                  <strong>Tạo chứng chỉ TLS cho <code>ultraremote.app</code></strong>
-                  <p>Chạy script tạo chứng chỉ hỗ trợ SAN DNS/IP để tất cả Desktop, Mobile và Web Client kết nối bảo mật.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-num mono">03</span>
-                <div>
-                  <strong>Khởi chạy Docker Compose</strong>
-                  <p>Bật đồng thời Signaling (TCP <code>9099</code>) và Coturn Relay (TCP/UDP <code>3478</code>).</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-
-          <div class="code-box selfhost-code">
-            <div class="code-box-head">
-              <span class="mono">server/ · Docker Compose</span>
-              <button
-                type="button"
-                class="copy-btn"
-                data-copy="cd server && cp .env.example .env && ./docker/generate_certs.sh api.ultraremote.app /var/lib/crossdesk/certs && docker compose up -d"
-              >
-                Sao chép lệnh
-              </button>
-            </div>
-            <pre class="mono"><code># 1. Tạo cấu hình máy chủ
-cd server
-cp .env.example .env
-
-# 2. Tạo khóa bí mật TURN ngẫu nhiên
-openssl rand -hex 32
-
-# 3. Cấp chứng chỉ TLS cho tên miền api.ultraremote.app
-./docker/generate_certs.sh api.ultraremote.app /var/lib/crossdesk/certs
-
-# 4. Khởi chạy Signaling + Coturn
-docker compose up -d</code></pre>
-          </div>
-        </div>
-      </section>
-
       <!-- DOWNLOADS -->
       <section id="tai-xuong" class="section section-dark-cta">
         <div class="container">
           <div class="section-head section-head-dark">
-            <p class="eyebrow mono">04 / TẢI XUỐNG &amp; SỬ DỤNG NGAY</p>
+            <p class="eyebrow mono">03 / TẢI XUỐNG &amp; SỬ DỤNG NGAY</p>
             <h2>Sẵn sàng cho mọi thiết bị của bạn</h2>
             <p class="section-lead">
               Tải bản cài đặt gốc hoặc kết nối ngay lập tức trên trình duyệt thông qua máy chủ
