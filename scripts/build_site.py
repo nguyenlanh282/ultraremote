@@ -64,6 +64,10 @@ def main() -> None:
         },
         "downloads": {
             "website": "https://ultraremote.app/",
+            "windows_installer": "https://ultraremote.app/downloads/ultra-remote-win-x64-v1.7.8.exe",
+            "windows_portable": "https://ultraremote.app/downloads/ultra-remote-win-x64-portable-v1.7.8.zip",
+            "linux_arm64": "https://ultraremote.app/downloads/ultra-remote-linux-arm64-v1.7.8.deb",
+            "ios_unsigned": "https://ultraremote.app/downloads/ultra-remote-ios-arm64-unsigned-v1.7.8.zip",
             "releases": "https://github.com/nguyenlanh282/ultraremote/releases",
         },
     }
