@@ -1,0 +1,8 @@
+**
+
+!apps/homepage/**
+!apps/web/**
+!scripts/build_site.py
+!docker/nginx.conf
+!LICENSE
+!README_VI.md
