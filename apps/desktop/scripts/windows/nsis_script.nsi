@@ -1,3 +1,6 @@
+; Enable Unicode installer for full Vietnamese & English text support
+Unicode True
+
 ; Set search path
 !addincludedir "${__FILEDIR__}"
 
@@ -20,8 +23,8 @@ SetCompressor /FINAL lzma
 ; Request admin privileges (needed to write HKLM)
 RequestExecutionLevel admin
 
-; ------ MUI Modern UI Definition ------
-!include "MUI.nsh"
+; ------ MUI2 Modern UI Definition ------
+!include "MUI2.nsh"
 !define MUI_ABORTWARNING
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "Software\${PRODUCT_NAME}"
@@ -42,9 +45,8 @@ RequestExecutionLevel admin
 
 !insertmacro MUI_LANGUAGE "Vietnamese"
 !insertmacro MUI_LANGUAGE "English"
-!insertmacro MUI_RESERVEFILE_INSTALLOPTIONS
 !insertmacro MUI_RESERVEFILE_LANGDLL
-; ------ End of MUI Definition ------
+; ------ End of MUI2 Definition ------
 
 ; Bilingual Vietnamese / English installer strings
 LangString STR_RUN_APP ${LANG_VIETNAMESE} "Mở ${PRODUCT_NAME}"
