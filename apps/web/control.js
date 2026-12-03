@@ -22,13 +22,46 @@
   const TAP_MAX_DURATION = 300;
   const TAP_MOVE_TOLERANCE = 10;
   const PINCH_SPAN_TOLERANCE = 6;
-  const MOUSE_MODE_STORAGE_KEY = "crossdesk.mouseMode";
+  const MOUSE_MODE_STORAGE_KEY = "ultraremote.mouseMode";
+  const DISPLAY_FIT_STORAGE_KEY = "ultraremote.displayFitMode";
+  const FRAME_SCALE_STORAGE_KEY = "ultraremote.frameScale";
+  const AUTO_MATCH_RES_STORAGE_KEY = "ultraremote.autoMatchResolution";
+
+  const tr = (vi, en) =>
+    window.UltraRemoteI18n ? window.UltraRemoteI18n.t(vi, en) : vi;
 
   function loadMouseMode() {
     try {
-      if (window.localStorage.getItem(MOUSE_MODE_STORAGE_KEY) === "absolute") return "absolute";
+      const saved = window.localStorage?.getItem(MOUSE_MODE_STORAGE_KEY);
+      if (saved === "relative" || saved === "absolute") return saved;
     } catch (_) { /* Storage may be disabled. */ }
-    return "relative";
+    // Default to direct absolute mouse so desktop users can move and click effortlessly.
+    return "absolute";
+  }
+
+  function loadDisplayFitMode() {
+    try {
+      const saved = window.localStorage?.getItem(DISPLAY_FIT_STORAGE_KEY);
+      if (["auto-fit", "fill", "original", "custom"].includes(saved)) return saved;
+    } catch (_) {}
+    return "auto-fit";
+  }
+
+  function loadFrameScale() {
+    try {
+      const raw = parseFloat(window.localStorage?.getItem(FRAME_SCALE_STORAGE_KEY));
+      if (Number.isFinite(raw) && raw >= 0.5 && raw <= 2.0) return raw;
+    } catch (_) {}
+    return 1.0;
+  }
+
+  function loadAutoMatchResolution() {
+    try {
+      const raw = window.localStorage?.getItem(AUTO_MATCH_RES_STORAGE_KEY);
+      if (raw === "false") return false;
+      if (raw === "true") return true;
+    } catch (_) {}
+    return true;
   }
 
   const POINTER_INSET = 18;
@@ -380,6 +413,12 @@
         videoRect: null,
         isMobile: false,
         mobileControlMode: loadMouseMode(),
+        displayFitMode: loadDisplayFitMode(),
+        frameScale: loadFrameScale(),
+        customFillAspect: false,
+        autoMatchResolution: loadAutoMatchResolution(),
+        lastSentPos: null,
+        lastFallbackMoveAt: 0,
         touchGesture: null,
         touchLastPos: null,
         desktopPointerCalibrated: false,
@@ -426,10 +465,21 @@
       video.style.pointerEvents = "auto";
       video.tabIndex = 0;
 
-      video.addEventListener("resize", () => {
+      const refreshLayout = () => {
+        this.applyDisplayLayout();
         this.constrainViewport();
         this.virtualMouse.layout();
+      };
+      video.addEventListener("resize", refreshLayout);
+      video.addEventListener("loadedmetadata", refreshLayout);
+      video.addEventListener("dblclick", (event) => {
+        if (this.isChannelOpen()) event.preventDefault();
       });
+      this.elements.videoContainer?.addEventListener("scroll", () => {
+        this.ensureVideoRect();
+        this.virtualMouse.layout();
+      }, { passive: true });
+      this.applyDisplayLayout();
       this.bindPointerLockEvents();
       this.bindPointerListeners();
       this.bindKeyboardListeners();
@@ -546,9 +596,11 @@
       };
 
       if (numericFlag === MouseFlag.move && this.motionChannel?.readyState === "open") {
+        this.state.lastSentPos = { x: action.mouse.x, y: action.mouse.y };
         this.sendMotion(action);
       } else if (numericFlag !== MouseFlag.move ||
                  !(this.dataChannel?.bufferedAmount > 16384)) {
+        this.state.lastSentPos = { x: action.mouse.x, y: action.mouse.y };
         this.send(action);
       }
     }
@@ -605,6 +657,7 @@
       document.addEventListener("pointerlockerror", this.onPointerLockError);
       window.addEventListener?.("resize", () => {
         this.lockedPanel.closeMenu();
+        this.applyDisplayLayout();
         if (this.state.pointerLocked) this.updateLockedPointer(0, 0);
       });
       window.addEventListener?.("blur", () => {
@@ -632,7 +685,7 @@
         this.resetLockedPointer();
         this.state.videoRect = null;
         if (this.state.mobileControlMode === "relative") this.showPointerLockToast(
-          "Đã thoát khóa chuột, nhấn vào màn hình từ xa để khóa lại",
+          tr("Đã thoát khóa chuột, nhấn vào màn hình từ xa để khóa lại", "Pointer lock exited. Click the remote screen to lock again."),
           3000,
         );
       }
@@ -713,7 +766,10 @@
     onPointerLockError() {
       if (this.state.pointerLocked || !this.isChannelOpen()) return;
       if (!this.state.pointerLockFailed) {
-        this.showPointerLockToast("Không thể khóa chuột, đã chuyển sang điều khiển chuột thường", 2500);
+        this.showPointerLockToast(
+          tr("Không thể khóa chuột, đã chuyển sang chuột trực tiếp", "Pointer lock unavailable, switched to direct mouse"),
+          2500
+        );
       }
       this.state.pointerLockFailed = true;
     }
@@ -783,7 +839,10 @@
         this.state.lastPointerPos = { x, y };
         // Save the real click before Pointer Lock freezes client coordinates.
         this.state.lockedPointerPos = { x, y };
-        if (!this.state.desktopPointerCalibrated) {
+        const movedSinceLast = !this.state.lastSentPos ||
+          Math.abs(this.state.lastSentPos.x - this.state.normalizedPos.x) > 1e-4 ||
+          Math.abs(this.state.lastSentPos.y - this.state.normalizedPos.y) > 1e-4;
+        if (!this.state.desktopPointerCalibrated || (this.state.mobileControlMode === "absolute" && movedSinceLast)) {
           this.state.desktopPointerCalibrated = true;
           this.sendMouseAction({
             ...this.state.normalizedPos,
@@ -886,7 +945,7 @@
       if (!step) return;
       event.preventDefault();
       const now = Date.now();
-      if (now - this.state.lastWheelAt < 50) return;
+      if (now - this.state.lastWheelAt < 16) return;
       this.state.lastWheelAt = now;
       this.mapDesktopPointer(x, y);
       this.sendMouseAction({
@@ -1748,7 +1807,101 @@
       this.state.currentTranslateX = this.state.currentTranslateY = 0;
       this.state.initialTranslateX = this.state.initialTranslateY = 0;
       if (this.elements.video) this.elements.video.style.transform = "";
+      this.applyDisplayLayout();
       if (viewChanged) this.virtualMouse.layout(this.virtualMouse.bounds, this.virtualMouse.tip);
+    }
+
+    setDisplayFitMode(mode) {
+      if (!["auto-fit", "fill", "original", "custom"].includes(mode)) return;
+      this.state.displayFitMode = mode;
+      try {
+        window.localStorage?.setItem(DISPLAY_FIT_STORAGE_KEY, mode);
+      } catch (_) {}
+      this.resetZoom();
+    }
+
+    setFrameScale(scale) {
+      const clamped = Math.round(clamp(Number(scale) || 1, 0.5, 2.0) * 100) / 100;
+      this.state.frameScale = clamped;
+      this.state.displayFitMode = "custom";
+      try {
+        window.localStorage?.setItem(FRAME_SCALE_STORAGE_KEY, String(clamped));
+        window.localStorage?.setItem(DISPLAY_FIT_STORAGE_KEY, "custom");
+      } catch (_) {}
+      this.applyDisplayLayout();
+      this.virtualMouse.layout();
+    }
+
+    setCustomFillAspect(fill) {
+      this.state.customFillAspect = !!fill;
+      this.applyDisplayLayout();
+      this.virtualMouse.layout();
+    }
+
+    setAutoMatchResolution(enabled) {
+      this.state.autoMatchResolution = !!enabled;
+      try {
+        window.localStorage?.setItem(AUTO_MATCH_RES_STORAGE_KEY, String(this.state.autoMatchResolution));
+      } catch (_) {}
+    }
+
+    findBestMatchingMode(modes) {
+      if (!Array.isArray(modes) || !modes.length) return null;
+      const vw = Math.max(320, window.innerWidth || 1280);
+      const vh = Math.max(240, window.innerHeight || 720);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(vw * dpr);
+      const targetH = Math.round(vh * dpr);
+      const targetAspect = vw / vh;
+      let best = null;
+      let bestScore = Infinity;
+      for (const mode of modes) {
+        if (!mode?.width || !mode?.height) continue;
+        const aspectDiff = Math.abs((mode.width / mode.height) - targetAspect);
+        const widthDiff = Math.abs(mode.width - targetW) / Math.max(targetW, 1);
+        const heightDiff = Math.abs(mode.height - targetH) / Math.max(targetH, 1);
+        const oversizePenalty = (mode.width > targetW * 1.35 || mode.height > targetH * 1.35) ? 0.35 : 0;
+        const score = aspectDiff * 3.0 + (widthDiff + heightDiff) * 0.5 + oversizePenalty;
+        if (score < bestScore) {
+          bestScore = score;
+          best = mode;
+        }
+      }
+      return best;
+    }
+
+    applyDisplayLayout() {
+      const { video, videoContainer } = this.elements;
+      if (!video) return;
+      const mode = this.state.displayFitMode || "auto-fit";
+      const scale = clamp(this.state.frameScale || 1, 0.5, 2.0);
+      const scrollable = mode === "original" || (mode === "custom" && scale > 1.001);
+      if (videoContainer?.classList) {
+        videoContainer.classList.toggle("is-scrollable", scrollable);
+        videoContainer.classList.toggle("is-original", mode === "original");
+        videoContainer.dataset && (videoContainer.dataset.displayFit = mode);
+      }
+      if (mode === "auto-fit") {
+        video.style.width = "100%";
+        video.style.height = "100%";
+        video.style.objectFit = "contain";
+      } else if (mode === "fill") {
+        video.style.width = "100%";
+        video.style.height = "100%";
+        video.style.objectFit = "fill";
+      } else if (mode === "original") {
+        const vw = video.videoWidth || 0;
+        const vh = video.videoHeight || 0;
+        video.style.width = vw ? `${vw}px` : "100%";
+        video.style.height = vh ? `${vh}px` : "100%";
+        video.style.objectFit = "fill";
+      } else {
+        const pct = `${Math.round(scale * 100)}%`;
+        video.style.width = pct;
+        video.style.height = pct;
+        video.style.objectFit = this.state.customFillAspect ? "fill" : "contain";
+      }
+      this.ensureVideoRect();
     }
   }
 

@@ -1834,7 +1834,8 @@ void GuiApplication::ResetSettingsUi(bool gallery_window) {
   }
 #endif
   auto& main = ui_->Window(gallery_window);
-  main->set_language_index(language_button_value_);
+  main->set_language_index(
+      ui_localization::LanguageSettingToUiIndex(language_button_value_));
   main->set_codec_index(video_encode_format_button_value_);
   main->set_ip_direct_enabled_draft(config_center_->IsIpDirectEnabled());
   main->set_ip_only_draft(config_center_->IsIpDirectOnly());
@@ -5737,7 +5738,7 @@ bool GuiApplication::PersistSettingsFromUi(bool gallery_window) {
     return false;
   }
   language_button_value_ =
-      std::clamp(main->get_language_index(), 0, localization::kSystemLanguage);
+      ui_localization::UiIndexToLanguageSetting(main->get_language_index());
   video_encode_format_button_value_ = std::clamp(
       main->get_codec_index(), 0, static_cast<int>(ConfigCenter::VIDEO_ENCODE_FORMAT::AV1));
   enable_self_hosted_ = main->get_self_hosted_enabled();

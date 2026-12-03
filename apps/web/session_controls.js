@@ -11,8 +11,16 @@
   const shield = byId("session-menu-shield");
   if (!orb || !panel || !shield || !control || !session) return;
   const clamp = (n, min, max) => Math.max(min, Math.min(n, Math.max(min, max)));
-  const pageTitles = { main: "Điều khiển từ xa", video: "Cài đặt hình ảnh", network: "Trạng thái mạng",
-    display: "Màn hình", files: "Truyền tệp", clipboard: "Bảng nhớ tạm", disconnect: "Ngắt kết nối" };
+  const t = (vi, en) => window.UltraRemoteI18n ? window.UltraRemoteI18n.t(vi, en) : vi;
+  const getPageTitle = (page) => ({
+    main: t("Điều khiển từ xa", "Remote Control"),
+    video: t("Cài đặt hình ảnh", "Video Settings"),
+    network: t("Trạng thái mạng", "Network Status"),
+    display: t("Màn hình & Khung hình", "Display & Frame"),
+    files: t("Truyền tệp", "File Transfer"),
+    clipboard: t("Bảng nhớ tạm", "Clipboard"),
+    disconnect: t("Ngắt kết nối", "Disconnect"),
+  }[page]);
 
   class SessionControls {
     constructor() {
@@ -26,10 +34,27 @@
       this.drag = null;
       this.suppressClick = false;
       this.fileRows = new Map();
+      this.autoMatchedDisplayKey = null;
       this.bindEvents();
+      this.renderDisplayControls();
       this.renderSettings(null);
       this.renderResolutions(null);
       this.setConnected(false);
+      this.renderFiles(window.CrossDeskFiles);
+      this.renderClipboard(window.CrossDeskClipboard);
+      window.UltraRemoteI18n?.onChange(() => this.refreshLocalizedUI());
+    }
+
+    refreshLocalizedUI() {
+      if (!panel.hidden) {
+        const title = getPageTitle(this.page);
+        if (title) byId("session-menu-title").textContent = title;
+      }
+      this.updateMouse();
+      this.renderDisplayControls();
+      this.renderSettings(window.CrossDeskVideoSettings);
+      this.renderResolutions(window.CrossDeskDisplayResolutions);
+      this.renderNetwork(window.CrossDeskStats);
       this.renderFiles(window.CrossDeskFiles);
       this.renderClipboard(window.CrossDeskClipboard);
     }
@@ -63,7 +88,7 @@
       const rect = orb.getBoundingClientRect();
       const landscape = height < 400 && width >= 400;
       panel.classList.toggle("session-landscape", landscape);
-      panel.style.width = `${Math.min(width, landscape ? 380 : Math.max(280, Math.min(340, width - 144)))}px`;
+      panel.style.width = `${Math.min(width, landscape ? 380 : Math.max(296, Math.min(352, width - 120)))}px`;
       panel.style.maxHeight = `${height}px`;
       if (!panel.hidden) {
         const leftSide = rect.left + rect.width / 2 > (b.left + b.right) / 2;
@@ -79,22 +104,29 @@
         this.keyboardPosition = this.place(keyboard, kp.x, kp.y, b);
       }
       control.virtualMouse.layout(mouse.style.display === "none" ? null : b);
+      control.applyDisplayLayout();
       control.constrainViewport();
     }
 
     start() {
       this.active = true;
       this.videoReady = false;
-      this.mouseVisible = true;
+      // Only auto-show floating virtual mouse on touch/mobile devices so desktop
+      // users enjoy unobstructed direct mouse movement and clicking.
+      this.mouseVisible = !!control.state.isMobile;
+      this.autoMatchedDisplayKey = null;
       control.virtualMouse.target = null;
       this.orbPosition = null;
       this.keyboardPosition = null;
       control.hideVirtualKeyboard();
+      control.applyDisplayLayout();
+      this.renderDisplayControls();
       this.close();
     }
 
     stop() {
       this.filePickerSession = null;
+      this.autoMatchedDisplayKey = null;
       window.CrossDeskFileManager?.hide();
       this.endDrag(null, true);
       this.close();
@@ -115,17 +147,81 @@
         control.hideVirtualKeyboard();
       }
       this.updateMouse();
+      this.renderDisplayControls();
       this.renderResolutions(window.CrossDeskDisplayResolutions);
     }
 
     setVideoReady() {
       if (!this.active) return;
       this.videoReady = true;
+      control.applyDisplayLayout();
       this.updateMouse();
     }
 
+    isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    async toggleFullscreen() {
+      try {
+        if (this.isFullscreen()) {
+          await (document.exitFullscreen?.() || document.webkitExitFullscreen?.());
+        } else {
+          const el = document.documentElement;
+          await (el.requestFullscreen?.() || el.webkitRequestFullscreen?.());
+        }
+      } catch (err) {
+        control.showPointerLockToast(
+          t("Trình duyệt không cho phép chuyển toàn màn hình", "Browser blocked fullscreen mode"),
+          2200
+        );
+      }
+      this.renderDisplayControls();
+      setTimeout(() => {
+        control.applyDisplayLayout();
+        this.layout();
+      }, 120);
+    }
+
+    triggerAutoFitResolution(force = false) {
+      const resolutions = window.CrossDeskDisplayResolutions;
+      const raw = byId("display-id")?.value;
+      if (!resolutions?.ready || resolutions.pending || raw === "" || raw == null) return false;
+      const display = resolutions.display(Number(raw));
+      if (!display?.modes?.length) return false;
+      const best = control.findBestMatchingMode(display.modes);
+      if (!best) return false;
+      if (!force && best.width === display.width && best.height === display.height) return false;
+      this.autoMatchedDisplayKey = `${display.display_id}:${display.display_key}`;
+      return session.requestDisplayResolution(resolutions, display.display_id, display.display_key, best);
+    }
+
+    renderDisplayControls() {
+      const mode = control.state.displayFitMode || "auto-fit";
+      const pct = Math.round((control.state.frameScale || 1) * 100);
+      panel.querySelectorAll("[data-display-fit]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.displayFit === mode));
+      });
+      const slider = byId("display-frame-scale");
+      if (slider && Number(slider.value) !== pct) slider.value = String(pct);
+      const scaleLabel = byId("display-frame-scale-value");
+      if (scaleLabel) scaleLabel.textContent = `${pct}%`;
+      const autoMatchBtn = byId("display-auto-match");
+      if (autoMatchBtn) {
+        autoMatchBtn.setAttribute("aria-checked", String(!!control.state.autoMatchResolution));
+      }
+      const fs = this.isFullscreen();
+      const fsLabel = byId("session-fullscreen-label");
+      if (fsLabel) fsLabel.textContent = fs ? t("Thoát toàn màn", "Exit Fullscreen") : t("Toàn màn hình", "Fullscreen");
+      const fsTile = byId("session-fullscreen");
+      if (fsTile) fsTile.setAttribute("aria-pressed", String(fs));
+      const fsBtn = byId("display-fullscreen-btn");
+      if (fsBtn) fsBtn.textContent = fs ? t("Thoát toàn màn hình", "Exit Fullscreen") : t("Toàn màn hình", "Fullscreen");
+    }
+
     showPage(page) {
-      if (!pageTitles[page]) return;
+      const title = getPageTitle(page);
+      if (!title) return;
       // Match the desktop capability fallback: absent/false means the original
       // file picker and file channels, without opening directory RPC access.
       if (page === "files" && window.CrossDeskFiles?.browser?.supported === true) {
@@ -140,7 +236,7 @@
       panel.hidden = false;
       shield.hidden = false;
       orb.setAttribute("aria-expanded", "true");
-      byId("session-menu-title").textContent = pageTitles[page];
+      byId("session-menu-title").textContent = title;
       byId("session-menu-back").hidden = page === "main" || page === "disconnect";
       byId("disconnect-connected").hidden = page === "disconnect" || page === "clipboard";
       panel.querySelectorAll("[data-session-page]").forEach(el => el.hidden = el.dataset.sessionPage !== page);
@@ -150,6 +246,7 @@
         if (document.pointerLockElement) document.exitPointerLock?.();
       }
       this.updateMouse();
+      this.renderDisplayControls();
       this.renderSettings(window.CrossDeskVideoSettings);
       this.renderResolutions(window.CrossDeskDisplayResolutions);
       this.renderNetwork(window.CrossDeskStats);
@@ -176,9 +273,13 @@
       if (!visible && this.drag?.target === mouse) this.endDrag(null, true);
       mouse.style.display = visible ? "flex" : "none";
       if (!this.active) control.virtualMouse.layout(null);
-      byId("session-mouse-label").textContent = this.mouseVisible ? "Ẩn chuột" : "Chuột ảo";
+      byId("session-mouse-label").textContent = this.mouseVisible
+        ? t("Ẩn chuột ảo", "Hide Virtual")
+        : t("Chuột ảo", "Virtual Mouse");
       byId("session-mouse").setAttribute("aria-pressed", String(this.mouseVisible));
-      byId("session-mouse-mode-label").textContent = control.state.mobileControlMode === "relative" ? "Chuột tương đối" : "Chuột tuyệt đối";
+      byId("session-mouse-mode-label").textContent = control.state.mobileControlMode === "relative"
+        ? t("Khóa chuột", "Pointer Lock")
+        : t("Chuột trực tiếp", "Direct Mouse");
       this.layout();
     }
 
@@ -187,14 +288,16 @@
       const state = byId("clipboard-state");
       state.hidden = !!ready;
       state.textContent = ready ? "" : clipboard?.state === "unsupported"
-        ? "Máy từ xa không hỗ trợ đồng bộ bảng nhớ tạm, vẫn có thể điều khiển bình thường" : clipboard?.closed ? "Kết nối đã ngắt" : "Đang kết nối…";
+        ? t("Máy từ xa không hỗ trợ đồng bộ bảng nhớ tạm, vẫn có thể điều khiển bình thường", "Remote device does not support clipboard sync; remote control still works normally.")
+        : clipboard?.closed ? t("Kết nối đã ngắt", "Disconnected") : t("Đang kết nối…", "Connecting…");
       byId("clipboard-automatic").disabled = !ready;
       byId("clipboard-automatic").setAttribute("aria-checked", String(!!ready && !!clipboard?.automatic));
       byId("clipboard-permissions").hidden = !ready;
       byId("clipboard-permissions").textContent = !ready ? "" : clipboard?.automatic
         ? (!clipboard.readGranted || !clipboard.writeGranted)
-          ? "Quyền bị hạn chế, có thể gửi hoặc sao chép thủ công" : "Tự động đồng bộ văn bản sao chép trên trang này"
-        : "Khi bật, văn bản sao chép sẽ tự đồng bộ trên trang này";
+          ? t("Quyền bị hạn chế, có thể gửi hoặc sao chép thủ công", "Browser permission limited; use manual send or copy below.")
+          : t("Tự động đồng bộ văn bản sao chép trên trang này", "Automatically syncing copied text on this page")
+        : t("Khi bật, văn bản sao chép sẽ tự đồng bộ trên trang này", "When enabled, copied text syncs automatically on this page");
       byId("clipboard-send-local").disabled = !ready || !!clipboard.pending;
       byId("clipboard-send-text").disabled = !ready || !!clipboard.pending;
       byId("clipboard-copy-remote").disabled = !ready || !clipboard.remoteText;
@@ -227,8 +330,9 @@
       });
       const failed = ["failed", "rejected", "timeout"].includes(state?.status);
       byId("video-settings-feedback").textContent = !state?.supported
-        ? "Có thể điều chỉnh sau khi kết nối (cần máy từ xa hỗ trợ)."
-        : failed ? "Điều chỉnh thất bại, vui lòng thử lại." : state.status === "pending" ? "Đang áp dụng…" : "";
+        ? t("Có thể điều chỉnh sau khi kết nối (cần máy từ xa hỗ trợ).", "Available after connecting (requires host support).")
+        : failed ? t("Điều chỉnh thất bại, vui lòng thử lại.", "Failed to apply settings, please retry.")
+        : state.status === "pending" ? t("Đang áp dụng…", "Applying…") : "";
       byId("video-settings-retry").hidden = !failed || !state?.supported;
       this.layout();
     }
@@ -236,7 +340,8 @@
     renderResolutions(resolutions) {
       const select = byId("display-resolution"), raw = byId("display-id").value;
       const display = raw === "" ? null : resolutions?.display(Number(raw));
-      const signature = JSON.stringify([display || null, !!resolutions?.ready, !!resolutions?.pending]);
+      const lang = window.UltraRemoteI18n?.getLang() || "vi";
+      const signature = JSON.stringify([display || null, !!resolutions?.ready, !!resolutions?.pending, lang]);
       if (this.resolutionContext?.owner !== resolutions || this.resolutionSignature !== signature) {
         // Invalidate pointer-lock menus whose display/mode snapshot has changed.
         if (control.lockedPanel.menu?.select === select) control.lockedPanel.closeMenu();
@@ -251,26 +356,37 @@
           for (const mode of modes) {
             const option = document.createElement("option");
             option.value = `${mode.width}x${mode.height}`;
-            option.textContent = label(mode) + (mode.width === display.width && mode.height === display.height ? " (Hiện tại)" : "");
+            option.textContent = label(mode) + (mode.width === display.width && mode.height === display.height ? t(" (Hiện tại)", " (Current)") : "");
             option.disabled = !display.modes.some(value => value.width === mode.width && value.height === mode.height);
             select.appendChild(option);
           }
           select.value = `${display.width}x${display.height}`;
         } else {
           const option = document.createElement("option");
-          option.textContent = resolutions?.state.status === "waiting" || !resolutions ? "Đang chờ thông tin máy từ xa…" : "Thiết bị không hỗ trợ";
+          option.textContent = resolutions?.state.status === "waiting" || !resolutions
+            ? t("Đang chờ thông tin máy từ xa…", "Waiting for remote info…")
+            : t("Thiết bị không hỗ trợ", "Not supported by remote device");
           option.value = ""; select.appendChild(option);
         }
       }
-      if (display) select.value = `${display.width}x${display.height}`;
+      if (display) {
+        select.value = `${display.width}x${display.height}`;
+        const key = `${display.display_id}:${display.display_key}`;
+        if (this.connected && resolutions?.ready && !resolutions.pending &&
+            control.state.displayFitMode === "auto-fit" && control.state.autoMatchResolution &&
+            this.autoMatchedDisplayKey !== key) {
+          this.autoMatchedDisplayKey = key;
+          this.triggerAutoFitResolution(false);
+        }
+      }
       select.disabled = !this.connected || !resolutions?.ready || !display?.modes.length || resolutions.pending;
       select.setAttribute("aria-busy", String(!!resolutions?.pending));
       const status = resolutions?.state.status;
-      byId("display-resolution-feedback").textContent = !resolutions?.ready ? "Có thể điều chỉnh sau khi kết nối."
-        : resolutions.pending ? "Đang chờ máy tính xác nhận…"
-        : ["failed", "timeout"].includes(status) ? "Điều chỉnh thất bại, vui lòng chọn lại độ phân giải và thử lại."
-        : !display || !display.modes.length ? "Máy từ xa không cung cấp độ phân giải khả dụng cho màn hình này."
-        : resolutions.state.storageFailed ? "Đã áp dụng độ phân giải, nhưng trình duyệt không thể lưu cài đặt này." : "";
+      byId("display-resolution-feedback").textContent = !resolutions?.ready ? t("Có thể điều chỉnh sau khi kết nối.", "Available after connecting.")
+        : resolutions.pending ? t("Đang chờ máy tính xác nhận…", "Waiting for remote confirmation…")
+        : ["failed", "timeout"].includes(status) ? t("Điều chỉnh thất bại, vui lòng chọn lại độ phân giải và thử lại.", "Failed to change resolution, please select again and retry.")
+        : !display || !display.modes.length ? t("Máy từ xa không cung cấp độ phân giải khả dụng cho màn hình này.", "No switchable resolutions reported for this display.")
+        : resolutions.state.storageFailed ? t("Đã áp dụng độ phân giải, nhưng trình duyệt không thể lưu cài đặt này.", "Resolution applied, but browser storage is unavailable.") : "";
       this.layout();
     }
 
@@ -284,8 +400,8 @@
         loss: stats?.packets > 0 ? `${(stats.lost / stats.packets * 100).toFixed(1)}%` : "—",
         rtt: finite(stats?.rtt_ms, " ms"), buffer: finite(stats?.jitter_ms, " ms"),
         decode: finite(stats?.decode_ms, " ms"),
-        route: stats?.route === "relay" ? `Chuyển tiếp${stats.protocol ? " / " + stats.protocol.toUpperCase() : ""}`
-          : stats?.route === "direct" ? "Trực tiếp" : "—",
+        route: stats?.route === "relay" ? `${t("Chuyển tiếp", "Relay")}${stats.protocol ? " / " + stats.protocol.toUpperCase() : ""}`
+          : stats?.route === "direct" ? t("Trực tiếp", "Direct") : "—",
       };
       for (const [key, value] of Object.entries(values)) byId(`network-${key}`).textContent = value;
       this.layout();
@@ -293,9 +409,11 @@
 
     renderFiles(files) {
       const busy = (files?.items || []).filter(item => ["queued", "sending", "receiving", "saving"].includes(item.status)).length;
-      byId("session-files-label").textContent = busy ? `Truyền tệp (${busy})` : "Truyền tệp";
+      byId("session-files-label").textContent = busy
+        ? `${t("Truyền tệp", "Files")} (${busy})`
+        : t("Truyền tệp", "Files");
       orb.classList.remove("has-file-updates");
-      orb.setAttribute("aria-label", "Menu điều khiển từ xa");
+      orb.setAttribute("aria-label", t("Menu điều khiển từ xa", "Remote control menu"));
       if (panel.hidden || this.page !== "files") {
         this.fileRows.clear();
         byId("file-transfer-list").replaceChildren();
@@ -308,17 +426,25 @@
       const format = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024
         ? `${(bytes / 1024).toFixed(1)} KiB` : bytes < 1024 * 1024 * 1024
         ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB` : `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GiB`;
-      const labels = { queued: "Đang chờ", sending: "Đang gửi", receiving: "Đang nhận", saving: "Đang lưu",
-        completed: "Hoàn tất", cancelled: "Đã hủy", failed: "Thất bại" };
+      const labels = {
+        queued: t("Đang chờ", "Queued"),
+        sending: t("Đang gửi", "Sending"),
+        receiving: t("Đang nhận", "Receiving"),
+        saving: t("Đang lưu", "Saving"),
+        completed: t("Hoàn tất", "Completed"),
+        cancelled: t("Đã hủy", "Cancelled"),
+        failed: t("Thất bại", "Failed"),
+      };
       const items = files?.items || [], list = byId("file-transfer-list");
       byId("file-transfer-select").disabled = !files?.ready;
       byId("file-transfer-storage").textContent = !files || files.canWriteFiles
-        ? "Tệp nhận về sẽ lưu trực tiếp vào thư mục tải xuống của trình duyệt theo cài đặt mặc định."
-        : "Trang này không thể nhận luồng trực tiếp, vui lòng mở qua HTTPS hoặc localhost bằng trình duyệt hỗ trợ Service Worker; vẫn có thể gửi tệp.";
+        ? t("Tệp nhận về sẽ lưu trực tiếp vào thư mục tải xuống của trình duyệt theo cài đặt mặc định.", "Received files save directly to your browser's default downloads folder.")
+        : t("Trang này không thể nhận luồng trực tiếp, vui lòng mở qua HTTPS hoặc localhost bằng trình duyệt hỗ trợ Service Worker; vẫn có thể gửi tệp.", "Direct file downloads require HTTPS or localhost with Service Worker support; sending still works.");
       byId("file-transfer-status").hidden = !!files?.ready;
       byId("file-transfer-status").textContent = files?.ready ? ""
-        : files?.state === "unsupported" ? "Máy từ xa chưa hỗ trợ truyền tệp với trình duyệt Web, vui lòng nâng cấp ứng dụng máy từ xa."
-        : files?.state === "closed" ? "Kênh truyền tệp đã ngắt, vui lòng kết nối lại." : "Đang chờ kênh truyền tệp…";
+        : files?.state === "unsupported" ? t("Máy từ xa chưa hỗ trợ truyền tệp với trình duyệt Web, vui lòng nâng cấp ứng dụng máy từ xa.", "Remote host does not support Web file transfer yet. Please update the remote app.")
+        : files?.state === "closed" ? t("Kênh truyền tệp đã ngắt, vui lòng kết nối lại.", "File transfer channel closed. Please reconnect.")
+        : t("Đang chờ kênh truyền tệp…", "Waiting for file transfer channel…");
       byId("file-transfer-feedback").textContent = files?.error || "";
       byId("file-transfer-empty").hidden = items.length > 0;
       for (const [item, row] of this.fileRows) if (!items.includes(item)) {
@@ -337,17 +463,17 @@
           name.title = item.name;
           const progress = document.createElement("progress");
           progress.max = 1;
-          progress.setAttribute("aria-label", `Tiến độ truyền ${item.name}`);
+          progress.setAttribute("aria-label", `${t("Tiến độ truyền", "Transfer progress")} ${item.name}`);
           const actions = document.createElement("div");
           actions.className = "file-transfer-actions";
           const cancel = document.createElement("button"), remove = document.createElement("button");
           cancel.type = remove.type = "button";
-          cancel.textContent = "Hủy";
-          cancel.setAttribute("aria-label", `Hủy ${item.direction === "send" ? "gửi" : "nhận"} ${item.name}`);
+          cancel.textContent = t("Hủy", "Cancel");
+          cancel.setAttribute("aria-label", `${t("Hủy", "Cancel")} ${item.name}`);
           remove.className = "file-transfer-remove";
           remove.textContent = "×";
-          remove.setAttribute("aria-label", `Xóa lịch sử ${item.name}`);
-          remove.title = "Xóa";
+          remove.setAttribute("aria-label", `${t("Xóa lịch sử", "Remove history")} ${item.name}`);
+          remove.title = t("Xóa", "Remove");
           cancel.addEventListener("click", () => files.cancel(item));
           remove.addEventListener("click", () => files.remove(item));
           header.append(name, remove);
@@ -358,7 +484,7 @@
           this.fileRows.set(item, row);
         }
         const running = ["queued", "sending", "receiving", "saving"].includes(item.status);
-        row.detail.textContent = `${item.direction === "send" ? "Gửi" : "Nhận"} · ${labels[item.status]} · ${format(item.bytes)} / ${format(item.total)}${item.detail ? " · " + item.detail : ""}`;
+        row.detail.textContent = `${item.direction === "send" ? t("Gửi", "Send") : t("Nhận", "Receive")} · ${labels[item.status]} · ${format(item.bytes)} / ${format(item.total)}${item.detail ? " · " + item.detail : ""}`;
         row.progress.value = item.status === "completed" ? 1 : item.total ? item.bytes / item.total : 0;
         row.actions.hidden = !running;
         row.cancel.hidden = !running;
@@ -449,6 +575,16 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) { this.endDrag(null, true); control.cancelLocalInput(); }
       });
+      document.addEventListener("fullscreenchange", () => {
+        this.renderDisplayControls();
+        control.applyDisplayLayout();
+        this.layout();
+      });
+      document.addEventListener("webkitfullscreenchange", () => {
+        this.renderDisplayControls();
+        control.applyDisplayLayout();
+        this.layout();
+      });
       window.addEventListener("resize", () => this.layout());
       window.visualViewport?.addEventListener("resize", () => this.layout());
       window.visualViewport?.addEventListener("scroll", () => this.layout());
@@ -464,7 +600,7 @@
         if (!clipboard?.ready) return;
         try {
           await clipboard.sendText(byId("clipboard-local").value);
-          clipboard.feedback("Đã gửi sang máy từ xa", { transient: true });
+          clipboard.feedback(t("Đã gửi sang máy từ xa", "Sent to remote"), { transient: true });
         } catch (error) { clipboard.feedback(error.message); }
       });
       byId("file-transfer-select").addEventListener("click", () => {
@@ -478,8 +614,6 @@
         const files = this.filePickerSession;
         this.filePickerSession = null;
         try {
-          // Like the desktop picker generation check, never send to a new
-          // connection if the picker outlives its original session.
           if (files === window.CrossDeskFiles && files?.ready && event.target.files?.length)
             files.enqueue(Array.from(event.target.files));
         } catch (error) { files.error = error.message; files.notify(true); }
@@ -501,6 +635,64 @@
         if (context) session.requestDisplayResolution(context.owner, context.displayId, context.displayKey, { width, height });
         this.renderResolutions(window.CrossDeskDisplayResolutions);
       });
+      // Display fit & frame scale controls
+      panel.querySelectorAll("[data-display-fit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.displayFit;
+          control.setDisplayFitMode(mode);
+          if (mode === "auto-fit" && control.state.autoMatchResolution) {
+            this.triggerAutoFitResolution(false);
+          }
+          this.renderDisplayControls();
+          this.layout();
+        });
+      });
+      const frameSlider = byId("display-frame-scale");
+      frameSlider?.addEventListener("input", () => {
+        const val = Number(frameSlider.value) / 100;
+        control.setFrameScale(val);
+        this.renderDisplayControls();
+      });
+      byId("display-scale-dec")?.addEventListener("click", () => {
+        control.setFrameScale((control.state.frameScale || 1) - 0.1);
+        this.renderDisplayControls();
+      });
+      byId("display-scale-reset")?.addEventListener("click", () => {
+        control.setFrameScale(1.0);
+        control.setDisplayFitMode("auto-fit");
+        this.renderDisplayControls();
+      });
+      byId("display-scale-inc")?.addEventListener("click", () => {
+        control.setFrameScale((control.state.frameScale || 1) + 0.1);
+        this.renderDisplayControls();
+      });
+      byId("display-auto-match")?.addEventListener("click", () => {
+        control.setAutoMatchResolution(!control.state.autoMatchResolution);
+        if (control.state.autoMatchResolution && control.state.displayFitMode === "auto-fit") {
+          this.triggerAutoFitResolution(false);
+        }
+        this.renderDisplayControls();
+      });
+      byId("display-fit-now")?.addEventListener("click", () => {
+        control.setDisplayFitMode("auto-fit");
+        control.setFrameScale(1.0);
+        control.setDisplayFitMode("auto-fit");
+        const matched = this.triggerAutoFitResolution(true);
+        this.renderDisplayControls();
+        control.showPointerLockToast(
+          matched
+            ? t("Đã gửi yêu cầu khớp độ phân giải toàn màn hình", "Matching remote resolution to screen…")
+            : t("Đã căn chỉnh khung hình Auto-Fit toàn màn hình", "Screen set to Auto-Fit"),
+          2000
+        );
+      });
+      byId("session-fullscreen")?.addEventListener("click", () => {
+        this.close();
+        void this.toggleFullscreen();
+      });
+      byId("display-fullscreen-btn")?.addEventListener("click", () => {
+        void this.toggleFullscreen();
+      });
       byId("session-keyboard").addEventListener("click", () => {
         this.close(); control.toggleVirtualKeyboard();
       });
@@ -511,6 +703,12 @@
         const mode = control.state.mobileControlMode === "relative" ? "absolute" : "relative";
         control.setMouseMode(mode);
         this.updateMouse();
+        control.showPointerLockToast(
+          mode === "absolute"
+            ? t("Chuột trực tiếp: di chuyển và click ngay trên màn hình", "Direct Mouse: move and click directly on screen")
+            : t("Khóa chuột: click màn hình để khóa con trỏ (Esc để thoát)", "Pointer Lock: click screen to lock pointer (Esc to exit)"),
+          2400
+        );
       });
       byId("session-disconnect-cancel").addEventListener("click", () => this.showPage("main"));
       byId("session-disconnect-confirm").addEventListener("click", () => session.disconnect());
@@ -520,7 +718,7 @@
           event.preventDefault();
           this.page === "main" ? this.close() : this.showPage("main");
         } else if (event.key === "Tab") {
-          const buttons = [...panel.querySelectorAll("button:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, a[href]")]
+          const buttons = [...panel.querySelectorAll("button:not(:disabled), select:not(:disabled), textarea:not(:disabled), input:not(:disabled), summary, a[href]")]
             .filter(el => el.getClientRects().length && (el.tagName === "SUMMARY" || !el.closest("details:not([open])")));
           const i = buttons.indexOf(document.activeElement), next = (i + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
           event.preventDefault(); buttons[next]?.focus();

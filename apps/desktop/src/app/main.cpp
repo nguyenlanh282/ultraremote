@@ -511,7 +511,7 @@ int main(int argc, char* argv[]) {
       argc, argv, [&] { return RunApplication(argc, argv, login_launch); }, [&] {
         crossdesk::PathManager paths("CrossDesk");
         if (console.Enable(paths.GetLogPath(), paths.GetCachePath() / "config.ini")) return true;
-        std::cerr << "无法初始化日志或控制台，启动失败。\n";
+        std::cerr << "Failed to initialize logger or console; startup aborted.\n";
         return false;
       });
   if (console.active()) {

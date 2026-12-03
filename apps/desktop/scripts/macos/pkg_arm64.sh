@@ -113,9 +113,9 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>应用需要发送 Apple 事件</string>
+    <string>Ultra Remote needs permission to send Apple events for remote control.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>应用需要录屏权限以捕获屏幕内容</string>
+    <string>Ultra Remote needs Screen Recording permission to capture and share your screen.</string>
 </dict>
 </plist>
 EOF
@@ -161,12 +161,11 @@ cat > build_pkg_resources/welcome.html <<EOF
     </style>
 </head>
 <body>
-    <h1>欢迎安装 ${INSTALLER_TITLE}</h1>
-    <p>CrossDesk 需要 macOS ${MACOS_MIN_VERSION} 或更高版本，将安装到“应用程序”文件夹。</p>
-    <p>安装包自带虚拟麦克风。要在这台 Mac 上使用控制端的麦克风，请在会议或录音应用中选择 CrossDesk Microphone。</p>
-    <p>首次启动时，CrossDesk 会引导你在系统设置中授予必要权限，包括辅助功能、录屏与系统录音等。</p>
-    <p>正式签名版本正常升级时会保留已有权限。从未签名或 ad-hoc 旧版升级后，请退出旧版并启动新版。新版会迁移当前用户的录屏与辅助功能授权，并引导你重新授权。如需重试，可在 CrossDesk 的“设置 → 常规 → 隐私保护”中点击“管理系统权限”。</p>
-    <p>安装完成后，请从“应用程序”文件夹启动 CrossDesk。</p>
+    <h1>Chào mừng cài đặt ${INSTALLER_TITLE}</h1>
+    <p>Ultra Remote yêu cầu macOS ${MACOS_MIN_VERSION} trở lên và sẽ được cài vào thư mục Ứng dụng (Applications).</p>
+    <p>Gói cài đặt đi kèm micro ảo. Để dùng micro từ máy điều khiển trên Mac này, hãy chọn Ultra Remote / CrossDesk Microphone trong ứng dụng họp hoặc ghi âm.</p>
+    <p>Lần đầu khởi chạy, Ultra Remote sẽ hướng dẫn cấp các quyền cần thiết trong Cài đặt hệ thống (Trợ năng, Ghi màn hình và Âm thanh hệ thống).</p>
+    <p>Welcome to ${INSTALLER_TITLE}. Requires macOS ${MACOS_MIN_VERSION} or later. After installation, launch Ultra Remote from Applications and grant Accessibility &amp; Screen Recording permissions when prompted.</p>
 </body>
 </html>
 EOF
@@ -206,7 +205,7 @@ cat > build_pkg_temp/Distribution <<EOF
         <pkg-ref id="app.ultraremote.microphone.driver"/>
     </choice>
     <pkg-ref id="app.ultraremote.microphone.driver" version="1">CrossDeskMicrophone.pkg</pkg-ref>
-    <pkg-ref id="${IDENTIFIER}" version="${APP_VERSION}" onConclusion="none">crossdesk-component.pkg</pkg-ref>
+    <pkg-ref id="${IDENTIFIER}" version="${APP_VERSION}" onConclusion="none">${APP_NAME}-component.pkg</pkg-ref>
 </installer-gui-script>
 EOF
 

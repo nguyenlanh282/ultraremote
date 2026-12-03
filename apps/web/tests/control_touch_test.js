@@ -241,3 +241,37 @@ test("virtual mouse buttons still click and drag", () => {
   assert.deepEqual(c.clicks(), [1, 2, 3, 4]);
   assert.ok(c.messages.some(({ flag }) => flag === 0));
 });
+
+test("desktop defaults to direct absolute mouse hover and click without pointer lock", () => {
+  const c = createControl({ desktop: true });
+  // Move cursor freely over the video without clicking first
+  const moveEvent = {
+    type: "pointermove", pointerType: "mouse", pointerId: 1, target: c.video,
+    clientX: 400, clientY: 250, preventDefault() {},
+  };
+  c.control.onPointerMove(moveEvent);
+  assert.equal(c.messages.at(-1).flag, 0);
+  assert.equal(c.messages.at(-1).x, 0.4);
+  assert.equal(c.messages.at(-1).y, 0.5);
+  c.pointer("pointerdown", 0, "mouse");
+  c.pointer("pointerup", 0, "mouse");
+  assert.deepEqual(c.clicks(), [1, 2]);
+  assert.equal(c.pointerLocks(), 0);
+});
+
+test("display fit modes update video layout and preserve auto-fit resolution matching", () => {
+  const c = createControl({ desktop: true });
+  assert.equal(c.control.state.displayFitMode, "auto-fit");
+  assert.equal(c.video.style.objectFit, "contain");
+  c.control.setDisplayFitMode("fill");
+  assert.equal(c.video.style.objectFit, "fill");
+  c.control.setFrameScale(1.5);
+  assert.equal(c.control.state.displayFitMode, "custom");
+  assert.equal(c.video.style.width, "150%");
+  const best = c.control.findBestMatchingMode([
+    { width: 1280, height: 720 },
+    { width: 1920, height: 1080 },
+    { width: 1024, height: 768 },
+  ]);
+  assert.ok(best && best.width >= 1280);
+});

@@ -34,20 +34,8 @@ inline int MatchLanguage(std::string tag) {
   }
   tag = tag.substr(0, tag.find_first_of(".@"));
   const auto base = tag.substr(0, tag.find('-'));
-  if (base == "zh") {
-    const auto parts = "-" + tag + "-";
-    if (parts.find("-hans-") != std::string::npos) return 0;
-    return parts.find("-hant-") != std::string::npos ||
-                   parts.find("-tw-") != std::string::npos ||
-                   parts.find("-hk-") != std::string::npos ||
-                   parts.find("-mo-") != std::string::npos ? 3 : 0;
-  }
-  const char* codes[] = {"zh", "en", "ru", "zh", "ja", "ko", "de", "fr", "es", "pt", "tr", "he", "vi"};
-  for (int i = 1; i < kSystemLanguage; ++i)
-    if (i != 3 && base == codes[i]) return i;
-  // iw הוא קוד ה-ISO הישן לעברית, ש-Java ו-glibc ישנים עדיין מחזירים.
-  if (base == "iw") return kHebrewLanguage;
-  if (base == "c" || base == "posix") return kEnglishLanguage;
+  if (base == "vi") return kVietnameseLanguage;
+  if (base == "en" || base == "c" || base == "posix") return kEnglishLanguage;
   return -1;
 }
 
@@ -56,7 +44,7 @@ inline int MatchPreferredLanguages(const std::vector<std::string>& tags) {
     const int match = MatchLanguage(tag);
     if (match >= 0) return match;
   }
-  return kEnglishLanguage;
+  return kVietnameseLanguage;
 }
 
 inline int DetectSystemLanguage() {

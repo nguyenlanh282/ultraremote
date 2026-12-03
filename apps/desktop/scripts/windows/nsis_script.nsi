@@ -23,19 +23,101 @@ RequestExecutionLevel admin
 ; ------ MUI Modern UI Definition ------
 !include "MUI.nsh"
 !define MUI_ABORTWARNING
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "Software\${PRODUCT_NAME}"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
+
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 
 ; Add run-after-install option
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Run ${PRODUCT_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "$(STR_RUN_APP)"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
 
 !insertmacro MUI_PAGE_FINISH
-!insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "Vietnamese"
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_RESERVEFILE_INSTALLOPTIONS
+!insertmacro MUI_RESERVEFILE_LANGDLL
 ; ------ End of MUI Definition ------
+
+; Bilingual Vietnamese / English installer strings
+LangString STR_RUN_APP ${LANG_VIETNAMESE} "Mở ${PRODUCT_NAME}"
+LangString STR_RUN_APP ${LANG_ENGLISH} "Run ${PRODUCT_NAME}"
+
+LangString STR_RUNNING_INSTALL ${LANG_VIETNAMESE} "${PRODUCT_NAME} đang chạy. Bạn có muốn đóng ứng dụng để tiếp tục cài đặt không?"
+LangString STR_RUNNING_INSTALL ${LANG_ENGLISH} "${PRODUCT_NAME} is running. Do you want to close it and continue the installation?"
+
+LangString STR_INSTALL_ABORTED ${LANG_VIETNAMESE} "Quá trình cài đặt đã bị hủy."
+LangString STR_INSTALL_ABORTED ${LANG_ENGLISH} "Installation has been aborted."
+
+LangString STR_AUTOSTART_RETRY_DETAIL ${LANG_VIETNAMESE} "${PRODUCT_NAME} sẽ thử lại di chuyển cấu hình tự khởi động ở lần mở tiếp theo."
+LangString STR_AUTOSTART_RETRY_DETAIL ${LANG_ENGLISH} "${PRODUCT_NAME} will retry auto-start migration on the next launch."
+
+LangString STR_AUTOSTART_RETRY_MSG ${LANG_VIETNAMESE} "${PRODUCT_NAME} sẽ thử lại di chuyển cấu hình tự khởi động khi bạn mở ứng dụng lần tới."
+LangString STR_AUTOSTART_RETRY_MSG ${LANG_ENGLISH} "${PRODUCT_NAME} will retry auto-start migration when you next open it."
+
+LangString STR_RUNNING_UNINSTALL ${LANG_VIETNAMESE} "${PRODUCT_NAME} đang chạy. Bạn có muốn đóng ứng dụng và gỡ cài đặt không?"
+LangString STR_RUNNING_UNINSTALL ${LANG_ENGLISH} "${PRODUCT_NAME} is running. Do you want to close it and uninstall?"
+
+LangString STR_UNINSTALL_ABORTED ${LANG_VIETNAMESE} "Quá trình gỡ cài đặt đã bị hủy."
+LangString STR_UNINSTALL_ABORTED ${LANG_ENGLISH} "Uninstallation has been aborted."
+
+LangString STR_AUTOSTART_REMOVE_FAIL ${LANG_VIETNAMESE} "Không thể xóa mục tự khởi động của ${PRODUCT_NAME}. Vui lòng xóa các tác vụ CrossDesk Autostart còn lại trong Task Scheduler."
+LangString STR_AUTOSTART_REMOVE_FAIL ${LANG_ENGLISH} "Could not remove ${PRODUCT_NAME} auto-start. Remove any remaining CrossDesk Autostart tasks in Task Scheduler."
+
+LangString STR_PURGE_PROFILE_PROMPT ${LANG_VIETNAMESE} "Xóa ID thiết bị của máy, mật khẩu đã lưu và danh sách thiết bị tin cậy? Chọn Không (No) để giữ lại khi cài đặt lại."
+LangString STR_PURGE_PROFILE_PROMPT ${LANG_ENGLISH} "Delete the machine device ID, saved password and trusted devices? Choose No to keep them for reinstallation."
+
+LangString STR_PURGE_PROFILE_FAIL ${LANG_VIETNAMESE} "Không thể xóa hồ sơ thiết bị. Hãy đóng tất cả tiến trình ${PRODUCT_NAME} và thử gỡ cài đặt lại."
+LangString STR_PURGE_PROFILE_FAIL ${LANG_ENGLISH} "Could not delete the machine profile. Close all ${PRODUCT_NAME} processes and retry the uninstall."
+
+LangString STR_STOP_SERVICE_DETAIL ${LANG_VIETNAMESE} "Đang dừng dịch vụ ${PRODUCT_NAME} hiện có..."
+LangString STR_STOP_SERVICE_DETAIL ${LANG_ENGLISH} "Stopping existing ${PRODUCT_NAME} service..."
+
+LangString STR_STOP_SERVICE_SCM_DETAIL ${LANG_VIETNAMESE} "Đang dừng dịch vụ ${PRODUCT_NAME} qua Service Control Manager..."
+LangString STR_STOP_SERVICE_SCM_DETAIL ${LANG_ENGLISH} "Stopping existing ${PRODUCT_NAME} service via Service Control Manager..."
+
+LangString STR_STOP_SERVICE_FAIL ${LANG_VIETNAMESE} "Không thể dừng dịch vụ ${PRODUCT_NAME} hiện có. Quá trình cài đặt sẽ dừng lại."
+LangString STR_STOP_SERVICE_FAIL ${LANG_ENGLISH} "Failed to stop the existing ${PRODUCT_NAME} service. The installation will be aborted."
+
+LangString STR_REG_SERVICE_DETAIL ${LANG_VIETNAMESE} "Đang đăng ký dịch vụ ${PRODUCT_NAME}..."
+LangString STR_REG_SERVICE_DETAIL ${LANG_ENGLISH} "Registering ${PRODUCT_NAME} service..."
+
+LangString STR_REG_SERVICE_FAIL ${LANG_VIETNAMESE} "Không thể đăng ký dịch vụ ${PRODUCT_NAME}. Quá trình cài đặt sẽ dừng lại."
+LangString STR_REG_SERVICE_FAIL ${LANG_ENGLISH} "Failed to register the ${PRODUCT_NAME} service. The installation will be aborted."
+
+LangString STR_UNATTENDED_RESTART_FAIL ${LANG_VIETNAMESE} "Không thể khởi động lại dịch vụ chạy nền. Hãy chạy CrossDesk.exe --service-start với quyền quản trị (Administrator)."
+LangString STR_UNATTENDED_RESTART_FAIL ${LANG_ENGLISH} "Could not restart the unattended host. Run CrossDesk.exe --service-start from an administrator terminal."
+
+LangString STR_REG_SERVICE_OK ${LANG_VIETNAMESE} "Đã đăng ký dịch vụ ${PRODUCT_NAME}"
+LangString STR_REG_SERVICE_OK ${LANG_ENGLISH} "${PRODUCT_NAME} service registered"
+
+LangString STR_MISSING_SERVICE_BIN ${LANG_VIETNAMESE} "Thiếu tệp dịch vụ ${PRODUCT_NAME} trong gói cài đặt. Quá trình cài đặt sẽ dừng lại."
+LangString STR_MISSING_SERVICE_BIN ${LANG_ENGLISH} "${PRODUCT_NAME} service files are missing from the installer package. The installation will be aborted."
+
+LangString STR_UN_STOP_SERVICE_DETAIL ${LANG_VIETNAMESE} "Đang dừng dịch vụ ${PRODUCT_NAME}..."
+LangString STR_UN_STOP_SERVICE_DETAIL ${LANG_ENGLISH} "Stopping ${PRODUCT_NAME} service..."
+
+LangString STR_UN_REMOVE_SERVICE_DETAIL ${LANG_VIETNAMESE} "Đang gỡ bỏ dịch vụ ${PRODUCT_NAME}..."
+LangString STR_UN_REMOVE_SERVICE_DETAIL ${LANG_ENGLISH} "Removing ${PRODUCT_NAME} service..."
+
+LangString STR_UN_REMOVE_SERVICE_SCM ${LANG_VIETNAMESE} "Đang gỡ bỏ dịch vụ ${PRODUCT_NAME} qua Service Control Manager..."
+LangString STR_UN_REMOVE_SERVICE_SCM ${LANG_ENGLISH} "Removing ${PRODUCT_NAME} service via Service Control Manager..."
+
+LangString STR_UN_STOP_SERVICE_FAIL ${LANG_VIETNAMESE} "Không thể dừng dịch vụ ${PRODUCT_NAME}. Quá trình gỡ cài đặt sẽ dừng lại."
+LangString STR_UN_STOP_SERVICE_FAIL ${LANG_ENGLISH} "Failed to stop the ${PRODUCT_NAME} service. Uninstall will be aborted."
+
+LangString STR_UN_REMOVE_SERVICE_FAIL ${LANG_VIETNAMESE} "Không thể gỡ bỏ dịch vụ ${PRODUCT_NAME}. Quá trình gỡ cài đặt sẽ dừng lại."
+LangString STR_UN_REMOVE_SERVICE_FAIL ${LANG_ENGLISH} "Failed to remove the ${PRODUCT_NAME} service. Uninstall will be aborted."
+
+LangString STR_UN_REMOVE_USBMMIDD ${LANG_VIETNAMESE} "Đang gỡ bỏ trình điều khiển màn hình ảo usbmmidd do ${PRODUCT_NAME} cài đặt..."
+LangString STR_UN_REMOVE_USBMMIDD ${LANG_ENGLISH} "Removing the usbmmidd virtual display driver installed by ${PRODUCT_NAME}..."
 
 ; Include LogicLib for process handling
 !include "LogicLib.nsh"
@@ -50,18 +132,25 @@ Function .onInit
     ${IfNot} ${Errors}
         StrCpy $UpdateMode 1
     ${EndIf}
+    ${If} $UpdateMode = 0
+        !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
+FunctionEnd
+
+Function un.onInit
+    !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "ultra-remote-win-x64-${PRODUCT_VERSION}.exe"
 VIProductVersion "${PRODUCT_VERSION_NUMERIC}"
-VIAddVersionKey /LANG=2052 "CompanyName" "Ultra Remote"
-VIAddVersionKey /LANG=2052 "FileDescription" "Ultra Remote Installer"
-VIAddVersionKey /LANG=2052 "FileVersion" "${PRODUCT_VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) Ultra Remote (based on CrossDesk, GPL-3.0)"
-VIAddVersionKey /LANG=2052 "OriginalFilename" "ultra-remote-win-x64-${PRODUCT_VERSION}.exe"
-VIAddVersionKey /LANG=2052 "ProductName" "${PRODUCT_NAME}"
-VIAddVersionKey /LANG=2052 "ProductVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "Ultra Remote"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "Ultra Remote Installer"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Copyright (C) Ultra Remote (based on CrossDesk, GPL-3.0)"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "OriginalFilename" "ultra-remote-win-x64-${PRODUCT_VERSION}.exe"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${PRODUCT_NAME}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "${PRODUCT_VERSION}"
 InstallDir "$PROGRAMFILES\Ultra Remote"
 InstallDirRegKey HKCU "Software\${PRODUCT_NAME}" "InstallDir"
 ShowInstDetails show
@@ -78,7 +167,7 @@ Section "MainSection"
     nsProcess::_FindProcess "$1"
     Pop $R0
     ${If} $R0 = 0  ;
-        MessageBox MB_ICONQUESTION|MB_YESNO "CrossDesk is running. Do you want to close it and continue the installation?" IDYES closeApp IDNO cancelInstall
+        MessageBox MB_ICONQUESTION|MB_YESNO "$(STR_RUNNING_INSTALL)" IDYES closeApp IDNO cancelInstall
     ${Else}
         Goto installApp
     ${EndIf}
@@ -91,7 +180,7 @@ closeApp:
 
 cancelInstall:
     SetDetailsPrint both
-    MessageBox MB_ICONEXCLAMATION|MB_OK "Installation has been aborted."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "$(STR_INSTALL_ABORTED)"
     Abort
 
 installApp:
@@ -126,9 +215,9 @@ installApp:
     ExecWait '"$INSTDIR\CrossDesk.exe" --autostart-migrate' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        DetailPrint "CrossDesk will retry auto-start migration on the next launch."
+        DetailPrint "$(STR_AUTOSTART_RETRY_DETAIL)"
         IfSilent +2
-        MessageBox MB_ICONEXCLAMATION|MB_OK "CrossDesk will retry auto-start migration when you next open it."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(STR_AUTOSTART_RETRY_MSG)"
     ${EndIf}
 
     ; Write uninstall information
@@ -161,7 +250,7 @@ Section "Uninstall"
     nsProcess::_FindProcess "$1"
     Pop $R0
     ${If} $R0 = 0
-        MessageBox MB_ICONQUESTION|MB_YESNO "CrossDesk is running. Do you want to close it and uninstall?" IDYES closeApp IDNO cancelUninstall
+        MessageBox MB_ICONQUESTION|MB_YESNO "$(STR_RUNNING_UNINSTALL)" IDYES closeApp IDNO cancelUninstall
     ${Else}
         Goto uninstallApp
     ${EndIf}
@@ -174,7 +263,7 @@ closeApp:
 
 cancelUninstall:
     SetDetailsPrint both
-    MessageBox MB_ICONEXCLAMATION|MB_OK "Uninstallation has been aborted."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "$(STR_UNINSTALL_ABORTED)"
     Abort
 
 uninstallApp:
@@ -182,17 +271,17 @@ uninstallApp:
     ExecWait '"$INSTDIR\CrossDesk.exe" --autostart-uninstall' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        MessageBox MB_ICONEXCLAMATION|MB_OK "Could not remove CrossDesk auto-start. Remove any remaining CrossDesk Autostart tasks in Task Scheduler."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(STR_AUTOSTART_REMOVE_FAIL)"
     ${EndIf}
     Call un.UnregisterInstalledService
     SetShellVarContext all
     IfFileExists "$APPDATA\CrossDeskUnattended" 0 keepMachineProfile
-    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Delete the machine device ID, saved password and trusted devices? Choose No to keep them for reinstallation." /SD IDNO IDNO keepMachineProfile
+    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(STR_PURGE_PROFILE_PROMPT)" /SD IDNO IDNO keepMachineProfile
     ClearErrors
     ExecWait '"$INSTDIR\CrossDesk.exe" --purge-unattended-profile' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        MessageBox MB_ICONSTOP|MB_OK "Could not delete the machine profile. Close all CrossDesk processes and retry the uninstall."
+        MessageBox MB_ICONSTOP|MB_OK "$(STR_PURGE_PROFILE_FAIL)"
         Abort
     ${EndIf}
 keepMachineProfile:
@@ -245,19 +334,19 @@ Function StopInstalledService
     IfFileExists "$INSTDIR\CrossDesk.exe" 0 stop_with_sc
     IfFileExists "$INSTDIR\crossdesk_service.exe" 0 stop_with_sc
 
-    DetailPrint "Stopping existing CrossDesk service"
+    DetailPrint "$(STR_STOP_SERVICE_DETAIL)"
     ExecWait '"$INSTDIR\CrossDesk.exe" --service-stop' $0
     ${If} $0 = 0
         Return
     ${EndIf}
 
 stop_with_sc:
-    DetailPrint "Stopping existing CrossDesk service via Service Control Manager"
+    DetailPrint "$(STR_STOP_SERVICE_SCM_DETAIL)"
     ExecWait '"$SYSDIR\sc.exe" stop ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
     ${AndIf} $0 != 1062
-        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the existing CrossDesk service. The installation will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "$(STR_STOP_SERVICE_FAIL)"
         Abort
     ${EndIf}
     Sleep 1500
@@ -268,10 +357,10 @@ Function RegisterInstalledService
     IfFileExists "$INSTDIR\crossdesk_service.exe" 0 missing_service_binary
     IfFileExists "$INSTDIR\crossdesk_session_helper.exe" 0 missing_service_binary
 
-    DetailPrint "Registering CrossDesk service"
+    DetailPrint "$(STR_REG_SERVICE_DETAIL)"
     ExecWait '"$INSTDIR\CrossDesk.exe" --service-install' $0
     ${If} $0 != 0
-        MessageBox MB_ICONSTOP|MB_OK "Failed to register the CrossDesk service. The installation will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "$(STR_REG_SERVICE_FAIL)"
         Abort
     ${EndIf}
 
@@ -283,15 +372,15 @@ Function RegisterInstalledService
     ${If} $1 = 1
         ExecWait '"$INSTDIR\CrossDesk.exe" --service-start' $0
         ${If} $0 != 0
-            MessageBox MB_ICONEXCLAMATION|MB_OK "Could not restart the unattended host. Run CrossDesk.exe --service-start from an administrator terminal."
+            MessageBox MB_ICONEXCLAMATION|MB_OK "$(STR_UNATTENDED_RESTART_FAIL)"
         ${EndIf}
     ${EndIf}
-    DetailPrint "CrossDesk service registered"
+    DetailPrint "$(STR_REG_SERVICE_OK)"
 
     Return
 
 missing_service_binary:
-    MessageBox MB_ICONSTOP|MB_OK "CrossDesk service files are missing from the installer package. The installation will be aborted."
+    MessageBox MB_ICONSTOP|MB_OK "$(STR_MISSING_SERVICE_BIN)"
     Abort
 FunctionEnd
 
@@ -302,10 +391,10 @@ Function un.UnregisterInstalledService
     SetRegView 32
     IfFileExists "$INSTDIR\CrossDesk.exe" 0 unregister_with_sc
 
-    DetailPrint "Stopping CrossDesk service"
+    DetailPrint "$(STR_UN_STOP_SERVICE_DETAIL)"
     ExecWait '"$INSTDIR\CrossDesk.exe" --service-stop' $0
     ${If} $0 = 0
-        DetailPrint "Removing CrossDesk service"
+        DetailPrint "$(STR_UN_REMOVE_SERVICE_DETAIL)"
         ExecWait '"$INSTDIR\CrossDesk.exe" --service-uninstall' $0
         ${If} $0 = 0
             Return
@@ -313,12 +402,12 @@ Function un.UnregisterInstalledService
     ${EndIf}
 
 unregister_with_sc:
-    DetailPrint "Removing CrossDesk service via Service Control Manager"
+    DetailPrint "$(STR_UN_REMOVE_SERVICE_SCM)"
     ExecWait '"$SYSDIR\sc.exe" stop ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
     ${AndIf} $0 != 1062
-        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the CrossDesk service. Uninstall will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "$(STR_UN_STOP_SERVICE_FAIL)"
         Abort
     ${EndIf}
     Sleep 1500
@@ -326,7 +415,7 @@ unregister_with_sc:
     ExecWait '"$SYSDIR\sc.exe" delete ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
-        MessageBox MB_ICONSTOP|MB_OK "Failed to remove the CrossDesk service. Uninstall will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "$(STR_UN_REMOVE_SERVICE_FAIL)"
         Abort
     ${EndIf}
 FunctionEnd
@@ -350,7 +439,7 @@ Function un.RemoveUsbmmiddDriver
         Return
     ${EndIf}
 
-    DetailPrint "Removing the usbmmidd virtual display driver installed by CrossDesk"
+    DetailPrint "$(STR_UN_REMOVE_USBMMIDD)"
     SetOutPath "$INSTDIR\usbmmidd_v2"
     ; Unplug every virtual monitor first (the driver allows up to four).
     StrCpy $1 0

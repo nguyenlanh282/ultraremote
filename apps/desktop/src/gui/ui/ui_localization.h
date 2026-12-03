@@ -38,6 +38,16 @@ void ApplyServerStrings(const Component& component, int language_index) {
   strings.set_cancel(Text(localization::cancel[language]));
 }
 
+inline int LanguageSettingToUiIndex(int language_value) {
+  const int resolved = localization::detail::ClampLanguageIndex(language_value);
+  return resolved == localization::kEnglishLanguage ? 1 : 0;
+}
+
+inline int UiIndexToLanguageSetting(int ui_index) {
+  return ui_index == 1 ? localization::kEnglishLanguage
+                       : localization::kVietnameseLanguage;
+}
+
 inline int ApplyMainWindowStrings(
     const slint::ComponentHandle<ui::MainWindow>& window,
     int language_index) {
@@ -53,10 +63,7 @@ inline int ApplyMainWindowStrings(
   for (const auto* key : localization::detail::kSlintLiterals)
     literals.push_back(Text(localization::Literal(key, language)));
   gallery.set_texts(std::make_shared<slint::VectorModel<slint::SharedString>>(literals));
-  std::vector<slint::SharedString> languages;
-  for (const auto& option : localization::GetSupportedLanguages())
-    languages.push_back(Text(option.display_name));
-  languages.push_back(Text(localization::Literal("跟随系统", language)));
+  std::vector<slint::SharedString> languages = {Text("Tiếng Việt"), Text("English")};
   window->set_language_options(std::make_shared<slint::VectorModel<slint::SharedString>>(languages));
   auto& trust = window->global<ui::TrustStrings>();
   trust.set_title(Text(localization::Literal("可信设备", language)));

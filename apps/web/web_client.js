@@ -1,5 +1,6 @@
 // Update this and the asset cache keys with: node scripts/set-version.js <version>
-const WEB_CLIENT_VERSION = "2026.11.18.1";
+const WEB_CLIENT_VERSION = "2026.12.03.1";
+const tr = (vi, en) => (window.UltraRemoteI18n ? window.UltraRemoteI18n.t(vi, en) : vi);
 
 const elements = {
   clientVersion: document.getElementById("client-version"),
@@ -43,7 +44,7 @@ if (elements.transmissionIdInput && typeof location !== "undefined") {
 // Config section (can be overridden by setting window.CROSSDESK_CONFIG before this script runs)
 const DEFAULT_CONFIG = {
   signalingUrl:
-    window.location.protocol === "https:" && window.location.hostname === "ultraremote.app"
+    window.location?.protocol === "https:" && window.location?.hostname === "ultraremote.app"
       ? `wss://${window.location.host}/ws`
       : "wss://api.ultraremote.app:9099",
   iceServers: [
@@ -627,11 +628,11 @@ class BrowserQosSession {
       if (label) {
         label.hidden = false;
         const routeLabel = route === "relay"
-          ? `Chuyển tiếp${relayProtocol ? "/" + relayProtocol.toUpperCase() : ""}`
-          : route === "direct" ? "Trực tiếp" : "Đang xác định tuyến";
+          ? `${tr("Chuyển tiếp", "Relay")}${relayProtocol ? "/" + relayProtocol.toUpperCase() : ""}`
+          : route === "direct" ? tr("Trực tiếp", "Direct") : tr("Đang xác định tuyến", "Routing");
         label.textContent = `${width && height ? `${width}×${height} · ` : ""}${Math.round(fps)} fps · ${rttMs} ms · ${routeLabel}`;
-        label.title = `Bộ đệm hình ${Math.round(jitterMs)} ms, giải mã ${Math.round(decodeMs)} ms, ` +
-          `tốc độ nhận ${(receivedBps / 1000000).toFixed(2)} Mbps, mất gói ${(packets ? lost / packets * 100 : 0).toFixed(1)}%`;
+        label.title = `${tr("Bộ đệm hình", "Jitter")} ${Math.round(jitterMs)} ms, ${tr("giải mã", "decode")} ${Math.round(decodeMs)} ms, ` +
+          `${tr("tốc độ nhận", "bitrate")} ${(receivedBps / 1000000).toFixed(2)} Mbps, ${tr("mất gói", "loss")} ${(packets ? lost / packets * 100 : 0).toFixed(1)}%`;
       }
       window.CrossDeskSessionControls?.renderNetwork(diagnostics);
     } catch (err) {
@@ -695,12 +696,12 @@ function updateAudioToggleState() {
 
   const isPlaying = !elements.audio.paused && !elements.audio.muted;
   elements.audioToggleBtn.classList.toggle("audio-is-playing", isPlaying);
-  const actionLabel = isPlaying ? "Âm thanh" : "Tắt tiếng";
+  const actionLabel = isPlaying ? tr("Âm thanh", "Sound On") : tr("Tắt tiếng", "Muted");
   const label = document.getElementById("audio-toggle-label");
   if (label) label.textContent = actionLabel;
   elements.audioToggleBtn.setAttribute(
     "aria-label",
-    isPlaying ? "Tắt tiếng" : "Phát âm thanh"
+    isPlaying ? tr("Tắt tiếng", "Mute") : tr("Phát âm thanh", "Play audio")
   );
   elements.audioToggleBtn.setAttribute(
     "aria-pressed",
@@ -1936,14 +1937,21 @@ if (elements.transmissionIdInput && elements.transmissionPwdInput) {
   elements.transmissionIdInput.addEventListener("blur", () => {
     if (getNormalizedTransmissionId()) return;
     elements.transmissionIdInput.setAttribute("aria-invalid", "true");
-    setConnectionFeedback("Vui lòng nhập ID thiết bị từ xa", "error");
+    setConnectionFeedback(tr("Vui lòng nhập ID thiết bị từ xa", "Please enter a remote device ID"), "error");
   });
   elements.transmissionPwdInput.addEventListener("blur", () => {
     if (getNormalizedTransmissionPwd().length === 6) return;
     elements.transmissionPwdInput.setAttribute("aria-invalid", "true");
-    setConnectionFeedback("Vui lòng nhập mật khẩu 6 ký tự", "error");
+    setConnectionFeedback(tr("Vui lòng nhập mật khẩu 6 ký tự", "Please enter the 6-character password"), "error");
   });
 }
+
+window.UltraRemoteI18n?.onChange(() => {
+  updateAudioToggleState();
+  if (elements.connectBtn && !isConnectionSessionActive && !elements.connectBtn.disabled) {
+    elements.connectBtn.textContent = tr("Kết nối", "Connect");
+  }
+});
 
 if (elements.disconnectBtn) {
   elements.disconnectBtn.addEventListener("click", disconnect);

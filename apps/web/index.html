@@ -19,7 +19,7 @@
     <meta name="application-name" content="Ultra Remote Web Client" />
     <meta name="author" content="Ultra Remote" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-    <link rel="canonical" href="https://web.ultraremote.app/" />
+    <link rel="canonical" href="https://ultraremote.app/web/" />
 
     <!-- Open Graph & Social -->
     <meta property="og:type" content="website" />
@@ -29,8 +29,8 @@
       property="og:description"
       content="Kết nối và điều khiển máy tính từ xa trực tiếp trên trình duyệt với Ultra Remote, hỗ trợ WebRTC, chuột, bàn phím và thiết bị di động."
     />
-    <meta property="og:url" content="https://web.ultraremote.app/" />
-    <meta property="og:image" content="https://web.ultraremote.app/icons/crossdesk-180-square.png" />
+    <meta property="og:url" content="https://ultraremote.app/web/" />
+    <meta property="og:image" content="https://ultraremote.app/web/icons/crossdesk-180-square.png" />
     <meta property="og:image:alt" content="Ultra Remote Web Client" />
     <meta property="og:locale" content="vi_VN" />
     <meta name="twitter:card" content="summary" />
@@ -39,20 +39,20 @@
       name="twitter:description"
       content="Kết nối và điều khiển máy tính từ xa trực tiếp trên trình duyệt với Ultra Remote."
     />
-    <meta name="twitter:image" content="https://web.ultraremote.app/icons/crossdesk-180-square.png" />
+    <meta name="twitter:image" content="https://ultraremote.app/web/icons/crossdesk-180-square.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Ultra Remote Web Client",
         "alternateName": "Ultra Remote",
-        "url": "https://web.ultraremote.app/",
+        "url": "https://ultraremote.app/web/",
         "description": "Ultra Remote Web Client là ứng dụng điều khiển máy tính từ xa trên trình duyệt hỗ trợ WebRTC.",
         "applicationCategory": "RemoteDesktopApplication",
         "operatingSystem": "Windows, macOS, Linux, Android, iOS",
         "browserRequirements": "Requires a modern browser with WebRTC support",
-        "inLanguage": "vi",
-        "image": "https://web.ultraremote.app/icons/crossdesk-180-square.png",
+        "inLanguage": ["vi", "en"],
+        "image": "https://ultraremote.app/web/icons/crossdesk-180-square.png",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -87,8 +87,8 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="file_manager.css?v=2026.11.18.1">
-    <link rel="stylesheet" href="styles.css?v=2026.11.18.1" />
+    <link rel="stylesheet" href="file_manager.css?v=2026.12.03.1">
+    <link rel="stylesheet" href="styles.css?v=2026.12.03.1" />
     <script
       src="vendor/adapter-9.0.1.min.js"
       onload="console.info('[Ultra Remote] Loaded WebRTC adapter from local: vendor/adapter-9.0.1.min.js');"
@@ -99,12 +99,19 @@
     <div class="app-container" data-nosnippet>
       <!-- Connection settings overlay (shown when not connected) -->
       <div id="connection-overlay" class="connection-overlay">
+        <div class="lang-switcher lang-switcher-floating" role="group" aria-label="Ngôn ngữ / Language">
+          <button type="button" class="lang-btn is-active" data-lang-choice="vi" aria-pressed="true">VI</button>
+          <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
         <main class="connection-layout" aria-labelledby="connection-title">
           <div class="connection-intro">
-            <h1 id="connection-title">Điều khiển từ xa <span>siêu tốc.</span></h1>
-            <p>Ultra Remote là phần mềm điều khiển máy tính từ xa đa nền tảng, gọn nhẹ và tự chủ máy chủ, hỗ trợ máy tính, di động, trình duyệt và AI MCP.</p>
+            <h1 id="connection-title">
+              <span class="title-lead" data-i18n-vi="Điều khiển từ xa" data-i18n-en="Remote desktop">Điều khiển từ xa</span>
+              <span data-i18n-vi="siêu tốc." data-i18n-en="ultra fast.">siêu tốc.</span>
+            </h1>
+            <p data-i18n-vi="Ultra Remote là phần mềm điều khiển máy tính từ xa đa nền tảng, gọn nhẹ và tự chủ máy chủ, hỗ trợ máy tính, di động, trình duyệt và AI MCP." data-i18n-en="Ultra Remote is a lightweight, self-hosted cross-platform remote desktop solution supporting Desktop, Mobile, Browser, and AI MCP.">Ultra Remote là phần mềm điều khiển máy tính từ xa đa nền tảng, gọn nhẹ và tự chủ máy chủ, hỗ trợ máy tính, di động, trình duyệt và AI MCP.</p>
           </div>
-          <section class="connection-panel" aria-label="Kết nối thiết bị">
+          <section class="connection-panel" aria-label="Kết nối thiết bị" data-i18n-aria-vi="Kết nối thiết bị" data-i18n-aria-en="Connect to device">
             <div
               class="status-indicator"
               id="connection-status-indicator"
@@ -117,24 +124,28 @@
             </div>
             <form id="connection-form" novalidate>
               <div class="option">
-                <label for="transmission-id">ID thiết bị từ xa</label>
+                <label for="transmission-id" data-i18n-vi="ID thiết bị từ xa" data-i18n-en="Remote Device ID">ID thiết bị từ xa</label>
                 <input
                   id="transmission-id"
                   type="text"
                   value=""
                   placeholder="Nhập ID thiết bị từ xa"
+                  data-i18n-placeholder-vi="Nhập ID thiết bị từ xa"
+                  data-i18n-placeholder-en="Enter remote device ID"
                   autocomplete="off"
                   aria-describedby="connection-feedback"
                   required
                 />
               </div>
               <div class="option">
-                <label for="transmission-pwd">Mật khẩu</label>
+                <label for="transmission-pwd" data-i18n-vi="Mật khẩu" data-i18n-en="Password">Mật khẩu</label>
                 <input
                   id="transmission-pwd"
                   type="password"
                   value=""
                   placeholder="Nhập mật khẩu 6 ký tự"
+                  data-i18n-placeholder-vi="Nhập mật khẩu 6 ký tự"
+                  data-i18n-placeholder-en="Enter 6-character password"
                   autocomplete="current-password"
                   aria-describedby="connection-feedback"
                   minlength="6"
@@ -149,23 +160,23 @@
                 aria-live="polite"
               ></p>
               <div class="actions">
-                <button id="connect" type="submit" disabled>Kết nối</button>
-                <button id="retry-signaling" type="button" class="secondary-btn" style="display: none">
+                <button id="connect" type="submit" disabled data-i18n-vi="Kết nối" data-i18n-en="Connect">Kết nối</button>
+                <button id="retry-signaling" type="button" class="secondary-btn" style="display: none" data-i18n-vi="Kết nối lại máy chủ" data-i18n-en="Reconnect Server">
                   Kết nối lại máy chủ
                 </button>
-                <button id="disconnect" type="button" style="display: none">Ngắt kết nối</button>
+                <button id="disconnect" type="button" style="display: none" data-i18n-vi="Ngắt kết nối" data-i18n-en="Disconnect">Ngắt kết nối</button>
               </div>
             </form>
             <p id="client-version" class="client-version" aria-label="Phiên bản Web Client" hidden></p>
           </section>
           <nav class="connection-resources" aria-label="Tài nguyên Ultra Remote">
             <div class="resource-actions">
-              <a href="../homepage/index.html">Trang chủ Ultra Remote</a>
-              <a href="../homepage/index.html#tai-xuong">Tải ứng dụng Desktop</a>
+              <a href="/" data-i18n-vi="Trang chủ Ultra Remote" data-i18n-en="Ultra Remote Home">Trang chủ Ultra Remote</a>
+              <a href="/#tai-xuong" data-i18n-vi="Tải ứng dụng Desktop" data-i18n-en="Download Desktop App">Tải ứng dụng Desktop</a>
             </div>
             <div class="resource-links">
-              <a href="../homepage/index.html#bang-tinh-nang">Bảng tính năng</a>
-              <a href="../homepage/index.html#tu-host">Hướng dẫn tự host</a>
+              <a href="/#bang-tinh-nang" data-i18n-vi="Bảng tính năng" data-i18n-en="Feature Matrix">Bảng tính năng</a>
+              <a href="/#tu-host" data-i18n-vi="Hướng dẫn tự host" data-i18n-en="Self-Hosting Guide">Hướng dẫn tự host</a>
             </div>
           </nav>
         </main>
@@ -189,127 +200,166 @@
           <div id="connecting-overlay" class="connecting-overlay" style="display: none">
             <div class="connecting-message">
               <div class="connecting-spinner"></div>
-              <span id="connecting-message-text">Đang kết nối...</span>
+              <span id="connecting-message-text" data-i18n-vi="Đang kết nối..." data-i18n-en="Connecting...">Đang kết nối...</span>
             </div>
           </div>
 
           <!-- Shared Android/iOS interaction: independent orb, dismissible menu. -->
           <div id="connected-overlay" class="connected-overlay" style="display: none">
-            <button id="session-menu-shield" type="button" aria-label="Đóng menu điều khiển" hidden></button>
-            <div id="virtual-mouse" role="group" aria-label="Chuột ảo" style="display: none">
+            <button id="session-menu-shield" type="button" aria-label="Đóng menu điều khiển" data-i18n-aria-vi="Đóng menu điều khiển" data-i18n-aria-en="Close control menu" hidden></button>
+            <div id="virtual-mouse" role="group" aria-label="Chuột ảo" data-i18n-aria-vi="Chuột ảo" data-i18n-aria-en="Virtual mouse" style="display: none">
               <svg id="virtual-mouse-pointer" width="18" height="24" viewBox="-1 0 18 24" aria-hidden="true" focusable="false">
                 <path d="M0 0v15l4.7-3.7 4 7 3.2-1.9-4-6.7 6.7-.4Z" fill="white" stroke="black" stroke-width="1" stroke-linejoin="round"/>
               </svg>
-              <button type="button" id="virtual-mouse-grip" aria-label="Kéo chuột ảo" title="Kéo hoặc dùng phím mũi tên để di chuyển chuột ảo"></button>
+              <button type="button" id="virtual-mouse-grip" aria-label="Kéo chuột ảo" data-i18n-aria-vi="Kéo chuột ảo" data-i18n-aria-en="Drag virtual mouse" title="Kéo hoặc dùng phím mũi tên để di chuyển chuột ảo"></button>
               <div class="virtual-mouse-row">
-                <button type="button" id="virtual-left-btn" aria-label="Chuột trái"></button>
-                <button type="button" id="virtual-wheel" aria-label="Con lăn chuột" title="Vuốt lên/xuống hoặc dùng phím mũi tên để cuộn"></button>
-                <button type="button" id="virtual-right-btn" aria-label="Chuột phải"></button>
+                <button type="button" id="virtual-left-btn" aria-label="Chuột trái" data-i18n-aria-vi="Chuột trái" data-i18n-aria-en="Left click"></button>
+                <button type="button" id="virtual-wheel" aria-label="Con lăn chuột" data-i18n-aria-vi="Con lăn chuột" data-i18n-aria-en="Scroll wheel" title="Vuốt lên/xuống hoặc dùng phím mũi tên để cuộn"></button>
+                <button type="button" id="virtual-right-btn" aria-label="Chuột phải" data-i18n-aria-vi="Chuột phải" data-i18n-aria-en="Right click"></button>
               </div>
             </div>
             <button id="panel-collapsed-bar" class="panel-collapsed-bar" type="button"
-              aria-label="Menu điều khiển từ xa" aria-expanded="false" aria-controls="connected-panel">
+              aria-label="Menu điều khiển từ xa" data-i18n-aria-vi="Menu điều khiển từ xa" data-i18n-aria-en="Remote control menu" aria-expanded="false" aria-controls="connected-panel">
               <img src="icons/crossdesk-180-circle.png" alt="" class="collapsed-bar-icon" draggable="false" />
             </button>
             <section class="connected-panel" id="connected-panel" role="dialog" aria-labelledby="session-menu-title" hidden>
               <header class="session-menu-header">
-                <button id="session-menu-back" class="session-icon-button" type="button" aria-label="Quay lại" hidden>‹</button>
+                <button id="session-menu-back" class="session-icon-button" type="button" aria-label="Quay lại" data-i18n-aria-vi="Quay lại" data-i18n-aria-en="Back" hidden>‹</button>
                 <div class="session-menu-heading">
                   <strong id="session-menu-title">Điều khiển từ xa</strong>
                   <p id="connection-quality" hidden></p>
                 </div>
+                <div class="lang-switcher lang-switcher-compact" role="group" aria-label="Ngôn ngữ / Language">
+                  <button type="button" class="lang-btn is-active" data-lang-choice="vi" aria-pressed="true">VI</button>
+                  <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+                </div>
                 <span id="connected-status-led" class="status-led status-led-off" aria-label="Trạng thái kết nối"></span>
-                <button id="session-menu-close" class="session-icon-button" type="button" aria-label="Đóng">×</button>
+                <button id="session-menu-close" class="session-icon-button" type="button" aria-label="Đóng" data-i18n-aria-vi="Đóng" data-i18n-aria-en="Close">×</button>
               </header>
               <div class="session-menu-body">
                 <div id="session-page-main" class="session-grid" data-session-page="main">
-                  <button type="button" id="session-keyboard" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><span id="session-keyboard-label">Bàn phím</span></button>
-                  <button type="button" id="session-mouse-mode" class="session-tile" ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-mode-label">Chuột tương đối</span></button>
-                  <button type="button" id="session-mouse" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-label">Chuột ảo</span></button>
-                  <button type="button" id="session-display" class="session-tile" data-page="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span id="session-display-label">Màn hình</span></button>
-                  <button type="button" id="session-video" class="session-tile" data-page="video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg><span id="session-video-label">Hình ảnh</span></button>
+                  <button type="button" id="session-display" class="session-tile" data-page="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span id="session-display-label" data-i18n-vi="Màn hình" data-i18n-en="Display">Màn hình</span></button>
+                  <button type="button" id="session-fullscreen" class="session-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="session-fullscreen-label" data-i18n-vi="Toàn màn hình" data-i18n-en="Fullscreen">Toàn màn hình</span></button>
+                  <button type="button" id="session-mouse-mode" class="session-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-mode-label">Chuột trực tiếp</span></button>
+                  <button type="button" id="session-video" class="session-tile" data-page="video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg><span id="session-video-label" data-i18n-vi="Hình ảnh" data-i18n-en="Video">Hình ảnh</span></button>
                   <button type="button" id="audio-toggle" class="session-tile" disabled aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="audio-icon-volume" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="audio-icon-mute" d="m17 9 5 6m0-6-5 6"/></svg><span id="audio-toggle-label">Tắt tiếng</span></button>
-                  <button type="button" id="session-network" class="session-tile" data-page="network"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M8 16v-4m5 4V8m5 8V5"/></svg><span id="session-network-label">Mạng</span></button>
+                  <button type="button" id="session-keyboard" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><span id="session-keyboard-label" data-i18n-vi="Bàn phím" data-i18n-en="Keyboard">Bàn phím</span></button>
+                  <button type="button" id="session-mouse" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6-6-15Z"/></svg><span id="session-mouse-label">Chuột ảo</span></button>
                   <button type="button" id="session-files" class="session-tile" data-page="files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7Z M14 2v5h5 M8 12h8m-3-3 3 3-3 3 M16 18H8m3-3-3 3 3 3"/></svg><span id="session-files-label">Truyền tệp</span></button>
-                  <button type="button" id="session-clipboard" class="session-tile" data-page="clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></svg><span>Bảng nhớ tạm</span></button>
+                  <button type="button" id="session-clipboard" class="session-tile" data-page="clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></svg><span data-i18n-vi="Bảng nhớ tạm" data-i18n-en="Clipboard">Bảng nhớ tạm</span></button>
+                  <button type="button" id="session-network" class="session-tile" data-page="network"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M8 16v-4m5 4V8m5 8V5"/></svg><span id="session-network-label" data-i18n-vi="Mạng" data-i18n-en="Network">Mạng</span></button>
                 </div>
                 <div data-session-page="clipboard" hidden>
                   <p id="clipboard-state" class="session-detail" role="status" aria-live="polite">Đang kết nối…</p>
                   <div class="clipboard-sync">
                     <div>
-                      <span id="clipboard-automatic-label" class="clipboard-sync-label">Tự động đồng bộ</span>
+                      <span id="clipboard-automatic-label" class="clipboard-sync-label" data-i18n-vi="Tự động đồng bộ" data-i18n-en="Auto Sync">Tự động đồng bộ</span>
                       <p id="clipboard-permissions" class="session-detail">Khi bật, văn bản sao chép sẽ tự đồng bộ trên trang này</p>
                     </div>
                     <button id="clipboard-automatic" class="clipboard-switch" type="button" role="switch" aria-checked="false" aria-labelledby="clipboard-automatic-label" aria-describedby="clipboard-permissions" disabled><span aria-hidden="true"></span></button>
                   </div>
                   <p id="clipboard-feedback" class="session-feedback clipboard-feedback" role="status" aria-live="polite"></p>
                   <details id="clipboard-manual" class="clipboard-manual">
-                    <summary>Truyền văn bản thủ công</summary>
+                    <summary data-i18n-vi="Truyền văn bản thủ công" data-i18n-en="Manual Text Transfer">Truyền văn bản thủ công</summary>
                     <div class="clipboard-manual-fields">
                       <div class="clipboard-actions">
-                        <button id="clipboard-send-local" type="button" disabled>Gửi sang máy từ xa</button>
-                        <button id="clipboard-copy-remote" type="button" disabled>Sao chép về máy này</button>
+                        <button id="clipboard-send-local" type="button" disabled data-i18n-vi="Gửi sang máy từ xa" data-i18n-en="Send to Remote">Gửi sang máy từ xa</button>
+                        <button id="clipboard-copy-remote" type="button" disabled data-i18n-vi="Sao chép về máy này" data-i18n-en="Copy to Local">Sao chép về máy này</button>
                       </div>
-                      <label class="session-field-label" for="clipboard-local">Văn bản gửi đi</label>
-                      <textarea id="clipboard-local" class="clipboard-text" rows="3" placeholder="Dán hoặc nhập văn bản" spellcheck="false" autocomplete="off"></textarea>
-                      <button id="clipboard-send-text" type="button" disabled>Gửi</button>
-                      <label class="session-field-label" for="clipboard-remote">Văn bản từ xa</label>
-                      <textarea id="clipboard-remote" class="clipboard-text" rows="3" readonly placeholder="Chưa có văn bản từ xa" spellcheck="false"></textarea>
-                      <p class="session-detail">Chỉ văn bản thuần · Tối đa 128 KiB · Tự xóa khi ngắt kết nối</p>
+                      <label class="session-field-label" for="clipboard-local" data-i18n-vi="Văn bản gửi đi" data-i18n-en="Text to Send">Văn bản gửi đi</label>
+                      <textarea id="clipboard-local" class="clipboard-text" rows="3" placeholder="Dán hoặc nhập văn bản" data-i18n-placeholder-vi="Dán hoặc nhập văn bản" data-i18n-placeholder-en="Paste or type text" spellcheck="false" autocomplete="off"></textarea>
+                      <button id="clipboard-send-text" type="button" disabled data-i18n-vi="Gửi" data-i18n-en="Send">Gửi</button>
+                      <label class="session-field-label" for="clipboard-remote" data-i18n-vi="Văn bản từ xa" data-i18n-en="Remote Text">Văn bản từ xa</label>
+                      <textarea id="clipboard-remote" class="clipboard-text" rows="3" readonly placeholder="Chưa có văn bản từ xa" data-i18n-placeholder-vi="Chưa có văn bản từ xa" data-i18n-placeholder-en="No remote text yet" spellcheck="false"></textarea>
+                      <p class="session-detail" data-i18n-vi="Chỉ văn bản thuần · Tối đa 128 KiB · Tự xóa khi ngắt kết nối" data-i18n-en="Plain text only · Max 128 KiB · Cleared on disconnect">Chỉ văn bản thuần · Tối đa 128 KiB · Tự xóa khi ngắt kết nối</p>
                     </div>
                   </details>
                 </div>
                 <div data-session-page="video" hidden>
                   <div class="resolution-setting">
-                    <label class="session-field-label" for="display-resolution">Độ phân giải máy từ xa</label>
+                    <label class="session-field-label" for="display-resolution" data-i18n-vi="Độ phân giải máy từ xa" data-i18n-en="Remote Resolution">Độ phân giải máy từ xa</label>
                     <select id="display-resolution" aria-describedby="display-resolution-feedback" disabled><option value="">Đang chờ thông tin máy từ xa…</option></select>
                     <p id="display-resolution-feedback" class="session-feedback" role="status" aria-live="polite"></p>
                   </div>
-                  <fieldset><legend>Chất lượng hình ảnh</legend><div class="session-segments"><button type="button" data-setting="quality" data-value="0" aria-pressed="false" disabled>Thấp</button><button type="button" data-setting="quality" data-value="1" aria-pressed="false" disabled>Trung bình</button><button type="button" data-setting="quality" data-value="2" aria-pressed="false" disabled>Cao</button></div></fieldset>
-<fieldset><legend>Giới hạn khung hình (FPS)</legend><div class="session-segments">
-  <button type="button" data-setting="frame_rate" data-value="30" aria-pressed="false" disabled>30 fps</button>
-  <button type="button" data-setting="frame_rate" data-value="60" aria-pressed="false" disabled>60 fps</button>
-  <button type="button" data-setting="frame_rate" data-value="120" aria-pressed="false" hidden disabled>120 fps</button>
-  <button type="button" data-setting="frame_rate" data-value="144" aria-pressed="false" hidden disabled>144 fps</button>
-</div></fieldset>
-<fieldset><legend>Ưu tiên hiển thị</legend><div class="session-segments"><button type="button" data-setting="preference" data-value="0" aria-pressed="false" disabled>Ưu tiên FPS</button><button type="button" data-setting="preference" data-value="1" aria-pressed="false" disabled>Ưu tiên nét</button><button type="button" data-setting="preference" data-value="2" aria-pressed="false" disabled>Cân bằng</button></div></fieldset>
+                  <fieldset><legend data-i18n-vi="Chất lượng hình ảnh" data-i18n-en="Image Quality">Chất lượng hình ảnh</legend><div class="session-segments"><button type="button" data-setting="quality" data-value="0" aria-pressed="false" disabled data-i18n-vi="Thấp" data-i18n-en="Low">Thấp</button><button type="button" data-setting="quality" data-value="1" aria-pressed="false" disabled data-i18n-vi="Trung bình" data-i18n-en="Medium">Trung bình</button><button type="button" data-setting="quality" data-value="2" aria-pressed="false" disabled data-i18n-vi="Cao" data-i18n-en="High">Cao</button></div></fieldset>
+                  <fieldset><legend data-i18n-vi="Giới hạn khung hình (FPS)" data-i18n-en="Frame Rate Limit (FPS)">Giới hạn khung hình (FPS)</legend><div class="session-segments">
+                    <button type="button" data-setting="frame_rate" data-value="30" aria-pressed="false" disabled>30 fps</button>
+                    <button type="button" data-setting="frame_rate" data-value="60" aria-pressed="false" disabled>60 fps</button>
+                    <button type="button" data-setting="frame_rate" data-value="120" aria-pressed="false" hidden disabled>120 fps</button>
+                    <button type="button" data-setting="frame_rate" data-value="144" aria-pressed="false" hidden disabled>144 fps</button>
+                  </div></fieldset>
+                  <fieldset><legend data-i18n-vi="Ưu tiên hiển thị" data-i18n-en="Display Preference">Ưu tiên hiển thị</legend><div class="session-segments"><button type="button" data-setting="preference" data-value="0" aria-pressed="false" disabled data-i18n-vi="Ưu tiên FPS" data-i18n-en="FPS">Ưu tiên FPS</button><button type="button" data-setting="preference" data-value="1" aria-pressed="false" disabled data-i18n-vi="Ưu tiên nét" data-i18n-en="Sharpness">Ưu tiên nét</button><button type="button" data-setting="preference" data-value="2" aria-pressed="false" disabled data-i18n-vi="Cân bằng" data-i18n-en="Balanced">Cân bằng</button></div></fieldset>
 
                   <p id="video-settings-feedback" class="session-feedback" role="status" aria-live="polite"></p>
-                  <button id="video-settings-retry" type="button" hidden>Thử lại</button>
+                  <button id="video-settings-retry" type="button" hidden data-i18n-vi="Thử lại" data-i18n-en="Retry">Thử lại</button>
                 </div>
                 <div data-session-page="display" hidden>
-                  <label class="session-field-label" for="display-id">Màn hình hiện tại</label>
-                  <select id="display-id" disabled><option value="" selected>Đang chờ hình ảnh từ xa…</option></select>
+                  <div class="display-setting-group">
+                    <label class="session-field-label" for="display-id" data-i18n-vi="Màn hình máy từ xa" data-i18n-en="Remote Monitor">Màn hình máy từ xa</label>
+                    <select id="display-id" disabled><option value="" selected>Đang chờ hình ảnh từ xa…</option></select>
+                  </div>
+                  <fieldset>
+                    <legend data-i18n-vi="Chế độ khung hình" data-i18n-en="Screen Fit Mode">Chế độ khung hình</legend>
+                    <div class="session-segments display-fit-segments">
+                      <button type="button" data-display-fit="auto-fit" aria-pressed="true" data-i18n-vi="Auto-Fit" data-i18n-en="Auto-Fit">Auto-Fit</button>
+                      <button type="button" data-display-fit="fill" aria-pressed="false" data-i18n-vi="Lấp đầy" data-i18n-en="Fill">Lấp đầy</button>
+                      <button type="button" data-display-fit="original" aria-pressed="false" data-i18n-vi="Gốc 1:1" data-i18n-en="1:1">Gốc 1:1</button>
+                      <button type="button" data-display-fit="custom" aria-pressed="false" data-i18n-vi="Tùy chỉnh" data-i18n-en="Custom">Tùy chỉnh</button>
+                    </div>
+                  </fieldset>
+                  <div class="frame-scale-control">
+                    <div class="frame-scale-header">
+                      <label class="session-field-label" for="display-frame-scale" data-i18n-vi="Tỷ lệ khung hình" data-i18n-en="Frame Scale">Tỷ lệ khung hình</label>
+                      <span id="display-frame-scale-value" class="frame-scale-value">100%</span>
+                    </div>
+                    <input id="display-frame-scale" type="range" min="50" max="200" step="5" value="100" />
+                    <div class="frame-scale-steppers">
+                      <button type="button" id="display-scale-dec" aria-label="Thu nhỏ khung hình">− 10%</button>
+                      <button type="button" id="display-scale-reset">100%</button>
+                      <button type="button" id="display-scale-inc" aria-label="Phóng to khung hình">+ 10%</button>
+                    </div>
+                  </div>
+                  <div class="clipboard-sync display-toggle-row">
+                    <div>
+                      <span id="display-auto-match-label" class="clipboard-sync-label" data-i18n-vi="Tự khớp độ phân giải" data-i18n-en="Auto-match resolution">Tự khớp độ phân giải</span>
+                      <p class="session-detail" data-i18n-vi="Tự chọn độ phân giải máy từ xa khớp khung hình trình duyệt" data-i18n-en="Automatically match remote resolution to your browser viewport">Tự chọn độ phân giải máy từ xa khớp khung hình trình duyệt</p>
+                    </div>
+                    <button id="display-auto-match" class="clipboard-switch" type="button" role="switch" aria-checked="true" aria-labelledby="display-auto-match-label"><span aria-hidden="true"></span></button>
+                  </div>
+                  <div class="display-quick-actions">
+                    <button id="display-fit-now" type="button" data-i18n-vi="Auto-Fit ngay" data-i18n-en="Auto-Fit Now">Auto-Fit ngay</button>
+                    <button id="display-fullscreen-btn" type="button" data-i18n-vi="Toàn màn hình" data-i18n-en="Fullscreen">Toàn màn hình</button>
+                  </div>
                 </div>
                 <div data-session-page="network" hidden>
-                  <dl class="session-network"><div><dt>Độ phân giải</dt><dd id="network-resolution">—</dd></div><div><dt>Khung hình</dt><dd id="network-fps">—</dd></div><div><dt>Tốc độ nhận video</dt><dd id="network-bitrate">—</dd></div><div><dt>Tỷ lệ mất gói</dt><dd id="network-loss">—</dd></div><div><dt>Độ trễ (RTT)</dt><dd id="network-rtt">—</dd></div><div><dt>Bộ đệm hình</dt><dd id="network-buffer">—</dd></div><div><dt>Thời gian giải mã</dt><dd id="network-decode">—</dd></div><div><dt>Phương thức kết nối</dt><dd id="network-route">—</dd></div></dl>
+                  <dl class="session-network"><div><dt data-i18n-vi="Độ phân giải" data-i18n-en="Resolution">Độ phân giải</dt><dd id="network-resolution">—</dd></div><div><dt data-i18n-vi="Khung hình" data-i18n-en="Frame Rate">Khung hình</dt><dd id="network-fps">—</dd></div><div><dt data-i18n-vi="Tốc độ nhận video" data-i18n-en="Video Bitrate">Tốc độ nhận video</dt><dd id="network-bitrate">—</dd></div><div><dt data-i18n-vi="Tỷ lệ mất gói" data-i18n-en="Packet Loss">Tỷ lệ mất gói</dt><dd id="network-loss">—</dd></div><div><dt data-i18n-vi="Độ trễ (RTT)" data-i18n-en="Latency (RTT)">Độ trễ (RTT)</dt><dd id="network-rtt">—</dd></div><div><dt data-i18n-vi="Bộ đệm hình" data-i18n-en="Jitter Buffer">Bộ đệm hình</dt><dd id="network-buffer">—</dd></div><div><dt data-i18n-vi="Thời gian giải mã" data-i18n-en="Decode Time">Thời gian giải mã</dt><dd id="network-decode">—</dd></div><div><dt data-i18n-vi="Phương thức kết nối" data-i18n-en="Connection Route">Phương thức kết nối</dt><dd id="network-route">—</dd></div></dl>
                   <p id="connected-client-version" class="client-version" aria-label="Phiên bản Web Client" hidden></p>
                 </div>
                 <div data-session-page="files" hidden>
                   <p id="file-transfer-status" class="session-detail" role="status" aria-live="polite">Đang chờ kênh truyền tệp…</p>
-                  <button id="file-transfer-select" type="button" disabled>Chọn tệp để gửi</button>
+                  <button id="file-transfer-select" type="button" disabled data-i18n-vi="Chọn tệp để gửi" data-i18n-en="Select Files to Send">Chọn tệp để gửi</button>
                   <input id="file-transfer-input" type="file" multiple hidden>
                   <p id="file-transfer-storage" class="session-detail">Tệp nhận về sẽ lưu trực tiếp vào thư mục tải xuống của trình duyệt.</p>
                   <p id="file-transfer-feedback" class="session-feedback" role="status" aria-live="polite"></p>
                   <ul id="file-transfer-list" aria-label="Lịch sử truyền tệp"></ul>
-                  <p id="file-transfer-empty" class="session-detail">Chưa có tệp nào</p>
+                  <p id="file-transfer-empty" class="session-detail" data-i18n-vi="Chưa có tệp nào" data-i18n-en="No files yet">Chưa có tệp nào</p>
                 </div>
                 <div data-session-page="disconnect" hidden>
-                  <p class="session-confirm-title">Xác nhận ngắt kết nối hiện tại?</p>
-                  <p class="session-confirm-detail">Các tác vụ truyền và tải tệp đang chạy sẽ dừng lại.<br>Tệp đã tải xong vẫn được giữ lại.</p>
+                  <p class="session-confirm-title" data-i18n-vi="Xác nhận ngắt kết nối hiện tại?" data-i18n-en="Disconnect this session?">Xác nhận ngắt kết nối hiện tại?</p>
+                  <p class="session-confirm-detail" data-i18n-vi="Các tác vụ truyền và tải tệp đang chạy sẽ dừng lại. Tệp đã tải xong vẫn được giữ lại." data-i18n-en="Active file transfers and downloads will stop. Completed files remain saved.">Các tác vụ truyền và tải tệp đang chạy sẽ dừng lại. Tệp đã tải xong vẫn được giữ lại.</p>
                   <div class="session-confirm-actions">
-                    <button id="session-disconnect-cancel" type="button">Hủy</button>
-                    <button id="session-disconnect-confirm" class="session-danger" type="button">Ngắt kết nối</button>
+                    <button id="session-disconnect-cancel" type="button" data-i18n-vi="Hủy" data-i18n-en="Cancel">Hủy</button>
+                    <button id="session-disconnect-confirm" class="session-danger" type="button" data-i18n-vi="Ngắt kết nối" data-i18n-en="Disconnect">Ngắt kết nối</button>
                   </div>
                 </div>
               </div>
-              <button id="disconnect-connected" class="session-disconnect session-danger" type="button">Ngắt kết nối</button>
+              <button id="disconnect-connected" class="session-disconnect session-danger" type="button" data-i18n-vi="Ngắt kết nối" data-i18n-en="Disconnect">Ngắt kết nối</button>
             </section>
           </div>
           <!-- Virtual keyboard -->
           <div id="virtual-keyboard" class="virtual-keyboard" style="display: none">
             <div id="keyboard-header" class="keyboard-header">
-              <span>Bàn phím</span><span class="keyboard-grip" aria-hidden="true">⠿</span>
+              <span data-i18n-vi="Bàn phím" data-i18n-en="Keyboard">Bàn phím</span><span class="keyboard-grip" aria-hidden="true">⠿</span>
               <button id="keyboard-close" class="keyboard-close-btn">×</button>
             </div>
             <div class="keyboard-layout">
@@ -388,22 +438,23 @@
                 <button class="keyboard-key" data-keycode="38">↑</button>
                 <button class="keyboard-key" data-keycode="40">↓</button>
                 <button class="keyboard-key" data-keycode="39">→</button>
-          </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-
-    <script src="control.js?v=2026.11.18.1"></script>
-    <script src="turn_credentials.js?v=2026.11.18.1"></script>
-    <script src="file_download.js?v=2026.11.18.1"></script>
-    <script src="file_browser.js?v=2026.11.18.1"></script>
-    <script src="file_transfer.js?v=2026.11.18.1"></script>
-    <script src="file_manager.js?v=2026.11.18.1"></script>
-    <script src="clipboard.js?v=2026.11.18.1"></script>
-    <script src="display_resolutions.js?v=2026.11.18.1"></script>
-    <script src="web_client.js?v=2026.11.18.1"></script>
-    <script src="session_controls.js?v=2026.11.18.1"></script>
+    <script src="i18n.js?v=2026.12.03.1"></script>
+    <script src="control.js?v=2026.12.03.1"></script>
+    <script src="turn_credentials.js?v=2026.12.03.1"></script>
+    <script src="file_download.js?v=2026.12.03.1"></script>
+    <script src="file_browser.js?v=2026.12.03.1"></script>
+    <script src="file_transfer.js?v=2026.12.03.1"></script>
+    <script src="file_manager.js?v=2026.12.03.1"></script>
+    <script src="clipboard.js?v=2026.12.03.1"></script>
+    <script src="display_resolutions.js?v=2026.12.03.1"></script>
+    <script src="web_client.js?v=2026.12.03.1"></script>
+    <script src="session_controls.js?v=2026.12.03.1"></script>
   </body>
 </html>

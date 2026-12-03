@@ -49,8 +49,8 @@ namespace detail {
 
 inline int ClampLanguageIndex(int language_index) {
   if (language_index == kSystemLanguage) return SystemLanguage();
-  return language_index >= 0 && language_index < kSystemLanguage
-             ? language_index : kEnglishLanguage;
+  if (language_index == kEnglishLanguage) return kEnglishLanguage;
+  return kVietnameseLanguage;
 }
 
 using TranslationTable = std::unordered_map<std::string, std::vector<std::string>>;
