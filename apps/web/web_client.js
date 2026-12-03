@@ -42,7 +42,10 @@ if (elements.transmissionIdInput && typeof location !== "undefined") {
 
 // Config section (can be overridden by setting window.CROSSDESK_CONFIG before this script runs)
 const DEFAULT_CONFIG = {
-  signalingUrl: "wss://api.ultraremote.app:9099",
+  signalingUrl:
+    window.location.protocol === "https:" && window.location.hostname === "ultraremote.app"
+      ? `wss://${window.location.host}/ws`
+      : "wss://api.ultraremote.app:9099",
   iceServers: [
     { urls: ["stun:api.ultraremote.app:3478"] },
   ],

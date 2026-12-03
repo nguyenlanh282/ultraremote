@@ -1,0 +1,113 @@
+# Ultra Remote — All-in-One 1-VPS Docker Compose (Web + Homepage + WSS Proxy + Signaling + Coturn)
+services:
+  ultraremote-web:
+    image: "${ULTRAREMOTE_WEB_IMAGE:-ghcr.io/nguyenlanh282/ultraremote-web:latest}"
+    container_name: ultraremote_web
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - dokploy-network
+
+  crossdesk-server:
+    image: "${CROSSDESK_IMAGE:-crossdesk/crossdesk-server:latest}"
+    container_name: ultraremote_server
+    network_mode: host
+    restart: unless-stopped
+    stop_grace_period: 20s
+    ulimits:
+      nofile:
+        soft: ${CROSSDESK_NOFILE:-32768}
+        hard: ${CROSSDESK_NOFILE:-32768}
+    environment:
+      EXTERNAL_IP: "${EXTERNAL_IP}"
+      CROSSDESK_MAX_CONNECTIONS: "${CROSSDESK_MAX_CONNECTIONS:-8192}"
+      CROSSDESK_MAX_HANDSHAKES: "${CROSSDESK_MAX_HANDSHAKES:-128}"
+      CROSSDESK_HANDSHAKE_SOURCE_CONCURRENCY: "${CROSSDESK_HANDSHAKE_SOURCE_CONCURRENCY:-16}"
+      CROSSDESK_HANDSHAKE_SOURCE_PER_MINUTE: "${CROSSDESK_HANDSHAKE_SOURCE_PER_MINUTE:-120}"
+      CROSSDESK_AUTH_WORKERS: "${CROSSDESK_AUTH_WORKERS:-2}"
+      CROSSDESK_AUTH_QUEUE_CAPACITY: "${CROSSDESK_AUTH_QUEUE_CAPACITY:-4096}"
+      CROSSDESK_AUTH_SOURCE_CAPACITY: "${CROSSDESK_AUTH_SOURCE_CAPACITY:-256}"
+      CROSSDESK_AUTH_SOURCE_PER_MINUTE: "${CROSSDESK_AUTH_SOURCE_PER_MINUTE:-60}"
+      CROSSDESK_AUTH_TIMEOUT_SECONDS: "${CROSSDESK_AUTH_TIMEOUT_SECONDS:-600}"
+      CROSSDESK_ANNOUNCEMENT_INTERVAL_MS: "${CROSSDESK_ANNOUNCEMENT_INTERVAL_MS:-250}"
+      CROSSDESK_LOG_RETENTION_DAYS: "${CROSSDESK_LOG_RETENTION_DAYS:-185}"
+      CROSSDESK_OFFLINE_RETENTION_DAYS: "${CROSSDESK_OFFLINE_RETENTION_DAYS:-180}"
+      CROSSDESK_RETENTION_INTERVAL_SECONDS: "${CROSSDESK_RETENTION_INTERVAL_SECONDS:-3600}"
+      CROSSDESK_SERVER_PORT: "${CROSSDESK_SERVER_PORT:-9099}"
+      COTURN_PUBLIC_HOST: "${COTURN_PUBLIC_HOST:-api.ultraremote.app}"
+      COTURN_PORT: "${COTURN_PORT:-3478}"
+      COTURN_AUTH_SECRET: "${COTURN_AUTH_SECRET}"
+      COTURN_CREDENTIAL_TTL_SECONDS: "${COTURN_CREDENTIAL_TTL_SECONDS:-3600}"
+      CROSSDESK_ICE_SERVERS: "${CROSSDESK_ICE_SERVERS:-}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+    volumes:
+      - "${CROSSDESK_DATA_DIR:-/var/lib/ultraremote}:/var/lib/crossdesk"
+      - "${CROSSDESK_LOG_DIR:-/var/log/ultraremote}:/var/log/crossdesk"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test -s /var/lib/crossdesk/certs/api.crossdesk.cn.key && test -s /var/lib/crossdesk/certs/api.crossdesk.cn_bundle.crt
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    logging:
+      driver: none
+
+  coturn:
+    image: "${COTURN_IMAGE:-coturn/coturn:4.17.2-r0-debian@sha256:aa68aab64a3b929d57fc2924c98ea447bf996cf8dade2508e7b71eaf23f1f14e}"
+    container_name: ultraremote_coturn
+    network_mode: host
+    restart: unless-stopped
+    user: "0:0"
+    entrypoint:
+      - turnserver
+    depends_on:
+      crossdesk-server:
+        condition: service_healthy
+    volumes:
+      - "${CROSSDESK_DATA_DIR:-/var/lib/ultraremote}/certs:/certs:ro"
+      - "${CROSSDESK_LOG_DIR:-/var/log/ultraremote}/coturn:/var/log/coturn"
+    command:
+      - -n
+      - "--listening-port=${COTURN_PORT:-3478}"
+      - "--listening-ip=${INTERNAL_IP}"
+      - "--relay-ip=${INTERNAL_IP}"
+      - "--external-ip=${EXTERNAL_IP}/${INTERNAL_IP}"
+      - "--min-port=${MIN_PORT:-50000}"
+      - "--max-port=${MAX_PORT:-60000}"
+      - --fingerprint
+      - --use-auth-secret
+      - --dtls
+      - "--static-auth-secret=${COTURN_AUTH_SECRET}"
+      - "--realm=${COTURN_REALM:-ultraremote}"
+      - "--stateless-nonce-secret=${COTURN_STATELESS_NONCE_SECRET}"
+      - --cert=/certs/api.crossdesk.cn_bundle.crt
+      - --pkey=/certs/api.crossdesk.cn.key
+      - --log-file=/var/log/coturn/turn.log
+      - --no-stdout-log
+      - "--log-min-level=${COTURN_LOG_LEVEL:-warning}"
+      - --new-log-timestamp
+      - --cli=false
+      - --no-multicast-peers
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=100.100.100.200
+      - --proc-user=nobody
+      - --proc-group=nogroup
+    mem_limit: "${COTURN_MEMORY_LIMIT:-512m}"
+    pids_limit: 256
+    ulimits:
+      nofile:
+        soft: 524288
+        hard: 524288
+    logging:
+      driver: none
+
+networks:
+  dokploy-network:
+    external: true

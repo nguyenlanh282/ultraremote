@@ -1,0 +1,12 @@
+FROM python:3.12-slim AS builder
+WORKDIR /src
+COPY apps/homepage ./apps/homepage
+COPY apps/web ./apps/web
+COPY scripts/build_site.py ./scripts/build_site.py
+COPY LICENSE README_VI.md ./
+RUN python3 scripts/build_site.py
+
+FROM nginx:1.27-alpine
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /src/dist/site /usr/share/nginx/html
+EXPOSE 80

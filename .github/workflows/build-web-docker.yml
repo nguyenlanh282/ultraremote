@@ -1,0 +1,34 @@
+name: Build Web Docker Image
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "apps/homepage/**"
+      - "apps/web/**"
+      - "docker/Dockerfile.web"
+      - "docker/nginx.conf"
+      - "scripts/build_site.py"
+      - ".github/workflows/build-web-docker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.web
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/ultraremote-web:latest
